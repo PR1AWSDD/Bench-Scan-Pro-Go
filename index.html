@@ -136,286 +136,292 @@
   <div class="disclaimer">
     Grades and dollar values are AI estimates for reference only, not professional appraisals.
   </div>
-<script>
-let currentMode = "Cards";
-let base64Side1 = null;
-let base64Side2 = null;
-let scanHistory = JSON.parse(localStorage.getItem("benchscan_mobile_history") || "[]");
 
-const MODE_LABELS = {
-Cards:  { s1: "1. Tap for FRONT", s2: "2. Tap for BACK", sub2: "Opens rear camera", ready: "Card Mode: Snap Front & Back." },
-Coins:  { s1: "1. Tap for OBVERSE", s2: "2. Tap for REVERSE", sub2: "Opens rear camera", ready: "Coin Mode: Snap Obverse & Reverse." },
-Comics: { s1: "1. Tap FRONT COVER", s2: "2. Tap BACK COVER", sub2: "Opens rear camera", ready: "Comic Mode: Snap Front & Back Cover." },
-Stamps: { s1: "1. Tap STAMP FRONT", s2: "2. Tap BACK (Optional)", sub2: "Check gum/hinge or skip", ready: "Stamp Mode: Snap Front (Back optional)." }
-};
-
-window.addEventListener("DOMContentLoaded", () => {
-const savedKey = localStorage.getItem("benchscan_gemini_key") || "";
-document.getElementById("apiKeyInput").value = savedKey;
-renderHistory();
-});
-
-function saveApiKey() {
-const key = document.getElementById("apiKeyInput").value.trim();
-if (!key) return alert("Please enter a valid Gemini API key.");
-localStorage.setItem("benchscan_gemini_key", key);
-setStatus("API Key saved on device!");
-}
-
-function setStatus(msg) {
-document.getElementById("status").textContent = msg;
-}
-
-function setMode(mode) {
-currentMode = mode;
-["Cards", "Coins", "Comics", "Stamps"].forEach(m => {
-  document.getElementById(`btnMode${m}`).className = m === mode ? `mode-btn active-${m}` : "mode-btn";
-});
-document.getElementById("modeTitle").textContent = mode;
-resetSlots();
 renderHistory();
 }
+  <script>
+    let currentMode = "Cards";
+    let base64Side1 = null;
+    let base64Side2 = null;
+    let scanHistory = JSON.parse(localStorage.getItem("benchscan_mobile_history") || "[]");
 
-function resetSlots() {
-base64Side1 = null;
-base64Side2 = null;
-document.getElementById("camInput1").value = "";
-document.getElementById("camInput2").value = "";
-const cfg = MODE_LABELS[currentMode];
-document.getElementById("slot1").innerHTML = `<span>${cfg.s1}</span><small>Opens rear camera</small>`;
-document.getElementById("slot2").innerHTML = `<span>${cfg.s2}</span><small>${cfg.sub2}</small>`;
-document.getElementById("analyzeBtn").disabled = true;
-setStatus(cfg.ready);
-}
+    const MODE_LABELS = {
+      Cards:  { s1: "1. Tap for FRONT", s2: "2. Tap for BACK", sub2: "Opens rear camera", ready: "Card Mode: Snap Front & Back." },
+      Coins:  { s1: "1. Tap for OBVERSE", s2: "2. Tap for REVERSE", sub2: "Opens rear camera", ready: "Coin Mode: Snap Obverse & Reverse." },
+      Comics: { s1: "1. Tap FRONT COVER", s2: "2. Tap BACK COVER", sub2: "Opens rear camera", ready: "Comic Mode: Snap Front & Back Cover." },
+      Stamps: { s1: "1. Tap STAMP FRONT", s2: "2. Tap BACK (Optional)", sub2: "Check gum/hinge or skip", ready: "Stamp Mode: Snap Front (Back optional)." }
+    };
 
-function handleCapture(slotNum, inputEl) {
-const file = inputEl.files && inputEl.files;
-if (!file) return;
-
-const reader = new FileReader();
-reader.onload = (e) => {
-  const img = new Image();
-  img.onload = () => {
-    const maxH = 850;
-    let w = img.width, h = img.height;
-    if (h > maxH) {
-      w = Math.round(w * (maxH / h));
-      h = maxH;
-    }
-    const canvas = document.createElement("canvas");
-    canvas.width = w;
-    canvas.height = h;
-    canvas.getContext("2d").drawImage(img, 0, 0, w, h);
-    const dataUrl = canvas.toDataURL("image/jpeg", 0.86);
-    const rawBase64 = dataUrl.split(",");
-
-    document.getElementById(`slot${slotNum}`).innerHTML = `<img src="${dataUrl}" alt="Side ${slotNum}" />`;
-
-    if (slotNum === 1) {
-      base64Side1 = rawBase64;
-      if (currentMode === "Stamps") {
-        document.getElementById("analyzeBtn").disabled = false;
-        setStatus("Front ready! Tap Analyze now or snap Back.");
-      } else {
-        setStatus("Side 1 ready! Tap Box 2 for Side 2.");
-      }
-    } else {
-      base64Side2 = rawBase64;
-      setStatus("Both sides ready! Tap Analyze.");
-    }
-
-    if (base64Side1 && base64Side2) {
-      document.getElementById("analyzeBtn").disabled = false;
-    }
-  };
-  img.src = e.target.result;
-};
-reader.readAsDataURL(file);
-}
-
-function getPromptForMode(mode) {
-if (mode === "Cards") {
-  return `Analyze the front and back of this sports card. Return ONLY valid JSON with these exact keys:
-  {"sport":"Baseball|Football|Hockey|Basketball|Soccer|Other","year":"","manufacturer":"","set_name":"","card_number":"","player_name":"","team":"","parallel_or_insert":"","is_rookie":false,"serial_numbered":"","estimated_condition":"","condition_notes":"","estimated_raw_value":""}`;
-}
-if (mode === "Coins") {
-  return `Analyze the obverse (front) and reverse (back) of this coin. Return ONLY valid JSON with these exact keys:
-  {"country":"","year":"","mint_mark":"","denomination":"","coin_type":"","composition":"","estimated_grade":"","condition_notes":"","estimated_value":""}`;
-}
-if (mode === "Comics") {
-  return `Analyze the front and back cover of this comic book. Return ONLY valid JSON with these exact keys:
-  {"publisher":"","series_title":"","issue_number":"","cover_year":"","cover_price":"","key_issue_notes":"","estimated_grade":"","condition_notes":"","estimated_value":""}`;
-}
-return `Analyze this postage stamp (front and back if provided). Estimate Scott catalog number if recognizable, condition (e.g., MNH, Mint Hinged, Used, centering, tears/thins), and raw market value. Return ONLY valid JSON with these exact keys:
-{"country":"","year":"","denomination":"","subject_series":"","catalog_number":"","perforation_color":"","estimated_condition":"","condition_notes":"","estimated_value":""}`;
-}
-
-async function analyzeItem() {
-const apiKey = (document.getElementById("apiKeyInput").value || localStorage.getItem("benchscan_gemini_key") || "").trim();
-if (!apiKey) return alert("Please paste and save your Gemini API Key at the top first.");
-if (!base64Side1) return;
-if (currentMode !== "Stamps" && !base64Side2) return;
-
-const btn = document.getElementById("analyzeBtn");
-btn.disabled = true;
-btn.textContent = "Reading with Gemini AI...";
-setStatus(`Analyzing ${currentMode.toLowerCase()}...`);
-
-const parts = [{ inline_data: { mime_type: "image/jpeg", data: base64Side1 } }];
-if (base64Side2) {
-  parts.push({ inline_data: { mime_type: "image/jpeg", data: base64Side2 } });
-}
-parts.push({ text: getPromptForMode(currentMode) });
-
-const models = ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-3.8-flash"];
-let parsed = null;
-let lastError = "";
-
-for (const model of models) {
-  try {
-    const res = await fetch(`https://googleapis.com{model}:generateContent?key=${encodeURIComponent(apiKey)}`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        contents: [{ parts }],
-        generationConfig: { responseMimeType: "application/json", temperature: 0.1 }
-      })
+    window.addEventListener("DOMContentLoaded", () => {
+      const savedKey = localStorage.getItem("benchscan_gemini_key") || "";
+      document.getElementById("apiKeyInput").value = savedKey;
+      renderHistory();
     });
 
-    if (!res.ok) {
-      lastError = `API ${res.status}`;
-      continue;
+    function saveApiKey() {
+      const key = document.getElementById("apiKeyInput").value.trim();
+      if (!key) return alert("Please enter a valid Gemini API key.");
+      localStorage.setItem("benchscan_gemini_key", key);
+      setStatus("API Key saved on device!");
     }
 
-    const json = await res.json();
-    const rawText = json.candidates?.?.content?.parts?.?.text || "";
-    parsed = JSON.parse(rawText);
-    break;
-  } catch (err) {
-    lastError = err.message;
-  }
-}
+    function setStatus(msg) {
+      document.getElementById("status").textContent = msg;
+    }
 
-btn.textContent = "Analyze with Gemini AI";
+    function setMode(mode) {
+      currentMode = mode;
+      ["Cards", "Coins", "Comics", "Stamps"].forEach(m => {
+        document.getElementById(`btnMode${m}`).className = m === mode ? `mode-btn active-${m}` : "mode-btn";
+      });
+      document.getElementById("modeTitle").textContent = mode;
+      resetSlots();
+      renderHistory();
+    }
 
-if (!parsed) {
-  btn.disabled = false;
-  setStatus(`Error: ${lastError || "Could not read item. Try again."}`);
-  return;
-}
+    function resetSlots() {
+      base64Side1 = null;
+      base64Side2 = null;
+      document.getElementById("camInput1").value = "";
+      document.getElementById("camInput2").value = "";
+      const cfg = MODE_LABELS[currentMode];
+      document.getElementById("slot1").innerHTML = `<span>${cfg.s1}</span><small>Opens rear camera</small>`;
+      document.getElementById("slot2").innerHTML = `<span>${cfg.s2}</span><small>${cfg.sub2}</small>`;
+      document.getElementById("analyzeBtn").disabled = true;
+      setStatus(cfg.ready);
+    }
 
-const activeMode = currentMode;
-parsed._mode = activeMode;
-parsed._timestamp = new Date().toLocaleString();
-scanHistory.unshift(parsed);
-localStorage.setItem("benchscan_mobile_history", JSON.stringify(scanHistory));
+    function handleCapture(slotNum, inputEl) {
+      const file = inputEl.files && inputEl.files[0];
+      if (!file) return;
 
-renderHistory();
-resetSlots();
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          const maxH = 850;
+          let w = img.width, h = img.height;
+          if (h > maxH) {
+            w = Math.round(w * (maxH / h));
+            h = maxH;
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = w;
+          canvas.height = h;
+          canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+          const dataUrl = canvas.toDataURL("image/jpeg", 0.86);
+          const rawBase64 = dataUrl.split(",")[1];
 
-if (activeMode === "Cards") setStatus(`Saved: ${parsed.player_name} (${parsed.year}) - ${parsed.estimated_raw_value}`);
-else if (activeMode === "Coins") setStatus(`Saved: ${parsed.year}-${parsed.mint_mark} ${parsed.coin_type} - ${parsed.estimated_value}`);
-else if (activeMode === "Comics") setStatus(`Saved: ${parsed.series_title} #${parsed.issue_number} - ${parsed.estimated_value}`);
-else setStatus(`Saved: ${parsed.country} ${parsed.year} ${parsed.subject_series} - ${parsed.estimated_value}`);
-}
+          document.getElementById(`slot${slotNum}`).innerHTML = `<img src="${dataUrl}" alt="Side ${slotNum}" />`;
 
-function buildEbaySoldUrl(query) {
-return `https://ebay.com{encodeURIComponent(query)}&LH_Sold=1&LH_Complete=1`;
-}
+          if (slotNum === 1) {
+            base64Side1 = rawBase64;
+            if (currentMode === "Stamps") {
+              document.getElementById("analyzeBtn").disabled = false;
+              setStatus("Front ready! Tap Analyze now or snap Back.");
+            } else {
+              setStatus("Side 1 ready! Tap Box 2 for Side 2.");
+            }
+          } else {
+            base64Side2 = rawBase64;
+            setStatus("Both sides ready! Tap Analyze.");
+          }
 
-function renderHistory() {
-const list = document.getElementById("historyList");
-const filtered = scanHistory.filter(item => item._mode === currentMode);
-document.getElementById("scanCount").textContent = filtered.length;
+          if (base64Side1 && base64Side2) {
+            document.getElementById("analyzeBtn").disabled = false;
+          }
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
 
-if (filtered.length === 0) {
-  list.innerHTML = `<div style="color:#71717a; font-size:0.85rem; text-align:center; padding:12px;">No ${currentMode.toLowerCase()} scanned yet.</div>`;
-  return;
-}
+    function getPromptForMode(mode) {
+      if (mode === "Cards") {
+        return `Analyze the front and back of this sports card. Return ONLY valid JSON with these exact keys:
+        {"sport":"Baseball|Football|Hockey|Basketball|Soccer|Other","year":"","manufacturer":"","set_name":"","card_number":"","player_name":"","team":"","parallel_or_insert":"","is_rookie":false,"serial_numbered":"","estimated_condition":"","condition_notes":"","estimated_raw_value":""}`;
+      }
+      if (mode === "Coins") {
+        return `Analyze the obverse (front) and reverse (back) of this coin. Return ONLY valid JSON with these exact keys:
+        {"country":"","year":"","mint_mark":"","denomination":"","coin_type":"","composition":"","estimated_grade":"","condition_notes":"","estimated_value":""}`;
+      }
+      if (mode === "Comics") {
+        return `Analyze the front and back cover of this comic book. Return ONLY valid JSON with these exact keys:
+        {"publisher":"","series_title":"","issue_number":"","cover_year":"","cover_price":"","key_issue_notes":"","estimated_grade":"","condition_notes":"","estimated_value":""}`;
+      }
+      return `Analyze this postage stamp (front and back if provided). Estimate Scott catalog number if recognizable, condition (e.g., MNH, Mint Hinged, Used, centering, tears/thins), and raw market value. Return ONLY valid JSON with these exact keys:
+      {"country":"","year":"","denomination":"","subject_series":"","catalog_number":"","perforation_color":"","estimated_condition":"","condition_notes":"","estimated_value":""}`;
+    }
 
-list.innerHTML = filtered.map(item => {
-  let title = "", sub = "", price = "", grade = "", notes = "", query = "";
+    async function analyzeItem() {
+      const apiKey = (document.getElementById("apiKeyInput").value || localStorage.getItem("benchscan_gemini_key") || "").trim();
+      if (!apiKey) return alert("Please paste and save your Gemini API Key at the top first.");
+      if (!base64Side1) return;
+      if (currentMode !== "Stamps" && !base64Side2) return;
 
-  if (item._mode === "Cards") {
-    title = `${item.year} ${item.player_name} #${item.card_number}`;
-    sub = `${item.sport} • ${item.manufacturer} ${item.set_name}`;
-    price = item.estimated_raw_value;
-    grade = item.estimated_condition;
-    notes = item.condition_notes;
-    query = `${item.year} ${item.manufacturer} ${item.set_name} ${item.player_name} ${item.card_number}`;
-  } else if (item._mode === "Coins") {
-    title = `${item.year}-${item.mint_mark} ${item.coin_type}`;
-    sub = `${item.country} • ${item.denomination} (${item.composition})`;
-    price = item.estimated_value;
-    grade = item.estimated_grade;
-    notes = item.condition_notes;
-    query = `${item.year} ${item.mint_mark} ${item.coin_type} coin`;
-  } else if (item._mode === "Comics") {
-    title = `${item.series_title} #${item.issue_number} (${item.cover_year})`;
-    sub = `${item.publisher} • Cover: ${item.cover_price}`;
-price = item.estimated_value;
-    grade = item.estimated_grade;
-    notes = [item.key_issue_notes, item.condition_notes].filter(Boolean).join(" | ");
-    query = `${item.series_title} ${item.issue_number} ${item.cover_year} comic`;
-  } else {
-    title = `${item.country} ${item.year} ${item.denomination} - ${item.subject_series}`;
-    sub = `Catalog: ${item.catalog_number || "N/A"} • ${item.perforation_color || ""}`;
-    price = item.estimated_value;
-    grade = item.estimated_condition;
-    notes = item.condition_notes;
-    query = `${item.country} ${item.year} ${item.denomination} ${item.subject_series} stamp`;
-  }
+      const btn = document.getElementById("analyzeBtn");
+      btn.disabled = true;
+      btn.textContent = "Reading with Gemini AI...";
+      setStatus(`Analyzing ${currentMode.toLowerCase()}...`);
 
-  return `
-    <div class="scan-card">
-      <div class="scan-top">
-        <div>
-          <div class="scan-title">${title}</div>
-          <div class="scan-sub">${sub}</div>
-        </div>
-        <div class="scan-val">
-          <div class="val-price">${price}</div>
-          <div class="val-grade">${grade}</div>
-          <a class="ebay-link" href="${buildEbaySoldUrl(query)}" target="_blank" rel="noopener">eBay Sold ↗</a>
-        </div>
-      </div>
-      ${notes ? `<div class="scan-notes">${notes}</div>` : ""}
-    </div>`;
-}).join("");
-}
+      const parts = [{ inline_data: { mime_type: "image/jpeg", data: base64Side1 } }];
+      if (base64Side2) {
+        parts.push({ inline_data: { mime_type: "image/jpeg", data: base64Side2 } });
+      }
+      parts.push({ text: getPromptForMode(currentMode) });
 
-function exportCSV() {
-const filtered = scanHistory.filter(item => item._mode === currentMode);
-if (filtered.length === 0) return alert(`No ${currentMode.toLowerCase()} to export yet.`);
+      const models = ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-3.8-flash"];
+      let parsed = null;
+      let lastError = "";
 
-let headers = [], rows = [];
-if (currentMode === "Cards") {
-  headers = ["Timestamp","Sport","Year","Manufacturer","Set","Card #","Player Name","Team","Parallel","Rookie","Serial #","Est. Condition","Notes","Est. Raw Value"];
-  rows = filtered.map(i => [i._timestamp, i.sport, i.year, i.manufacturer, i.set_name, i.card_number, i.player_name, i.team, i.parallel_or_insert, i.is_rookie ? "Yes" : "No", i.serial_numbered, i.estimated_condition, i.condition_notes, i.estimated_raw_value]);
-} else if (currentMode === "Coins") {
-  headers = ["Timestamp","Country","Year","Mint Mark","Denomination","Coin Type","Composition","Est. Grade","Notes","Est. Value"];
-  rows = filtered.map(i => [i._timestamp, i.country, i.year, i.mint_mark, i.denomination, i.coin_type, i.composition, i.estimated_grade, i.condition_notes, i.estimated_value]);
-} else if (currentMode === "Comics") {
-  headers = ["Timestamp","Publisher","Series Title","Issue #","Cover Year","Cover Price","Key Issue Notes","Est. Grade","Condition Notes","Est. Value"];
-  rows = filtered.map(i => [i._timestamp, i.publisher, i.series_title, i.issue_number, i.cover_year, i.cover_price, i.key_issue_notes, i.estimated_grade, i.condition_notes, i.estimated_value]);
-} else {
-  headers = ["Timestamp","Country","Year","Denomination","Subject/Series","Catalog #","Perforation/Color","Est. Condition","Condition Notes","Est. Value"];
-  rows = filtered.map(i => [i._timestamp, i.country, i.year, i.denomination, i.subject_series, i.catalog_number, i.perforation_color, i.estimated_condition, i.condition_notes, i.estimated_value]);
-}
+      for (const model of models) {
+        try {
+          const res = await fetch(`https://googleapis.com{model}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              contents: [{ parts }],
+              generationConfig: { responseMimeType: "application/json", temperature: 0.1 }
+            })
+          });
 
-const csv = [headers, ...rows].map(r => r.map(v => `"${String(v ?? "").replace(/"/g, '""')}"`).join(",")).join("\n");
-const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-const url = URL.createObjectURL(blob);
-const a = document.createElement("a");
-a.href = url;
-a.download = `BenchScanPro_${currentMode}.csv`;
-a.click();
-URL.revokeObjectURL(url);
-}
+          if (!res.ok) {
+            lastError = `API ${res.status}`;
+            continue;
+          }
 
-function clearHistory() {
-if (!confirm(`Clear all saved ${currentMode.toLowerCase()} from this phone?`)) return;
-scanHistory = scanHistory.filter(item => item._mode !== currentMode);
-localStorage.setItem("benchscan_mobile_history", JSON.stringify(scanHistory));
-renderHistory();
-}
+          const json = await res.json();
+          const rawText = json.candidates?.[0]?.content?.parts?.[0]?.text || "";
+          parsed = JSON.parse(rawText);
+          break;
+        } catch (err) {
+          lastError = err.message;
+        }
+      }
+
+      btn.textContent = "Analyze with Gemini AI";
+
+      if (!parsed) {
+        btn.disabled = false;
+        setStatus(`Error: ${lastError || "Could not read item. Try again."}`);
+        return;
+      }
+
+      const activeMode = currentMode;
+      parsed._mode = activeMode;
+      parsed._timestamp = new Date().toLocaleString();
+      scanHistory.unshift(parsed);
+      localStorage.setItem("benchscan_mobile_history", JSON.stringify(scanHistory));
+
+      renderHistory();
+      resetSlots();
+
+      if (activeMode === "Cards") setStatus(`Saved: ${parsed.player_name} (${parsed.year}) - ${parsed.estimated_raw_value}`);
+      else if (activeMode === "Coins") setStatus(`Saved: ${parsed.year}-${parsed.mint_mark} ${parsed.coin_type} - ${parsed.estimated_value}`);
+      else if (activeMode === "Comics") setStatus(`Saved: ${parsed.series_title} #${parsed.issue_number} - ${parsed.estimated_value}`);
+      else setStatus(`Saved: ${parsed.country} ${parsed.year} ${parsed.subject_series} - ${parsed.estimated_value}`);
+    }
+
+    function buildEbaySoldUrl(query) {
+      return `https://ebay.com{encodeURIComponent(query)}&LH_Sold=1&LH_Complete=1`;
+    }
+
+    function renderHistory() {
+      const list = document.getElementById("historyList");
+      const filtered = scanHistory.filter(item => item._mode === currentMode);
+      document.getElementById("scanCount").textContent = filtered.length;
+
+      if (filtered.length === 0) {
+        list.innerHTML = `<div style="color:#71717a; font-size:0.85rem; text-align:center; padding:12px;">No ${currentMode.toLowerCase()} scanned yet.</div>`;
+        return;
+      }
+
+      list.innerHTML = filtered.map(item => {
+        let title = "", sub = "", price = "", grade = "", notes = "", query = "";
+
+        if (item._mode === "Cards") {
+          title = `${item.year} ${item.player_name} #${item.card_number}`;
+          sub = `${item.sport} • ${item.manufacturer} ${item.set_name}`;
+          price = item.estimated_raw_value;
+          grade = item.estimated_condition;
+          notes = item.condition_notes;
+          query = `${item.year} ${item.manufacturer} ${item.set_name} ${item.player_name} ${item.card_number}`;
+        } else if (item._mode === "Coins") {
+          title = `${item.year}-${item.mint_mark} ${item.coin_type}`;
+          sub = `${item.country} • ${item.denomination} (${item.composition})`;
+          price = item.estimated_value;
+          grade = item.estimated_grade;
+          notes = item.condition_notes;
+          query = `${item.year} ${item.mint_mark} ${item.coin_type} coin`;
+        } else if (item._mode === "Comics") {
+          title = `${item.series_title} #${item.issue_number} (${item.cover_year})`;
+sub = `${item.publisher} • Cover: ${item.cover_price}`;
+          price = item.estimated_value;
+          grade = item.estimated_grade;
+          notes = [item.key_issue_notes, item.condition_notes].filter(Boolean).join(" | ");
+          query = `${item.series_title} ${item.issue_number} ${item.cover_year} comic`;
+        } else {
+          title = `${item.country} ${item.year} ${item.denomination} - ${item.subject_series}`;
+          sub = `Catalog: ${item.catalog_number || "N/A"} • ${item.perforation_color || ""}`;
+          price = item.estimated_value;
+          grade = item.estimated_condition;
+          notes = item.condition_notes;
+          query = `${item.country} ${item.year} ${item.denomination} ${item.subject_series} stamp`;
+        }
+
+        return `
+          <div class="scan-card">
+            <div class="scan-top">
+              <div>
+                <div class="scan-title">${title}</div>
+                <div class="scan-sub">${sub}</div>
+              </div>
+              <div class="scan-val">
+                <div class="val-price">${price}</div>
+                <div class="val-grade">${grade}</div>
+                <a class="ebay-link" href="${buildEbaySoldUrl(query)}" target="_blank" rel="noopener">eBay Sold ↗</a>
+              </div>
+            </div>
+            ${notes ? `<div class="scan-notes">${notes}</div>` : ""}
+          </div>`;
+      }).join("");
+    }
+
+    function exportCSV() {
+      const filtered = scanHistory.filter(item => item._mode === currentMode);
+      if (filtered.length === 0) return alert(`No ${currentMode.toLowerCase()} to export yet.`);
+
+      let headers = [], rows = [];
+      if (currentMode === "Cards") {
+        headers = ["Timestamp","Sport","Year","Manufacturer","Set","Card #","Player Name","Team","Parallel","Rookie","Serial #","Est. Condition","Notes","Est. Raw Value"];
+        rows = filtered.map(i => [i._timestamp, i.sport, i.year, i.manufacturer, i.set_name, i.card_number, i.player_name, i.team, i.parallel_or_insert, i.is_rookie ? "Yes" : "No", i.serial_numbered, i.estimated_condition, i.condition_notes, i.estimated_raw_value]);
+      } else if (currentMode === "Coins") {
+        headers = ["Timestamp","Country","Year","Mint Mark","Denomination","Coin Type","Composition","Est. Grade","Notes","Est. Value"];
+        rows = filtered.map(i => [i._timestamp, i.country, i.year, i.mint_mark, i.denomination, i.coin_type, i.composition, i.estimated_grade, i.condition_notes, i.estimated_value]);
+      } else if (currentMode === "Comics") {
+        headers = ["Timestamp","Publisher","Series Title","Issue #","Cover Year","Cover Price","Key Issue Notes","Est. Grade","Condition Notes","Est. Value"];
+        rows = filtered.map(i => [i._timestamp, i.publisher, i.series_title, i.issue_number, i.cover_year, i.cover_price, i.key_issue_notes, i.estimated_grade, i.condition_notes, i.estimated_value]);
+      } else {
+        headers = ["Timestamp","Country","Year","Denomination","Subject/Series","Catalog #","Perforation/Color","Est. Condition","Condition Notes","Est. Value"];
+        rows = filtered.map(i => [i._timestamp, i.country, i.year, i.denomination, i.subject_series, i.catalog_number, i.perforation_color, i.estimated_condition, i.condition_notes, i.estimated_value]);
+      }
+
+      const csv = [headers, ...rows].map(r => r.map(v => `"${String(v ?? "").replace(/"/g, '""')}"`).join(",")).join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `BenchScanPro_${currentMode}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function clearHistory() {
+      if (!confirm(`Clear all saved ${currentMode.toLowerCase()} from this phone?`)) return;
+      scanHistory = scanHistory.filter(item => item._mode !== currentMode);
+      localStorage.setItem("benchscan_mobile_history", JSON.stringify(scanHistory));
+      renderHistory();
+    }
+  </script>
+</body>
+</html>
