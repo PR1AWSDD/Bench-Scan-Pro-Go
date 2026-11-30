@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#1e1e1e" />
+  <title>BenchScan Pro Go</title>
+  <style>
+    :root {
+      --bg: #161618;
+      --card-bg: #232326;
+      --border: #36363b;
+      --text: #f4f4f6;
+      --muted: #a1a1aa;
+      --blue: #0078d7;
+      --green: #28a745;
+      --gold: #d97706;
+      --red: #dc3545;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 14px; max-width: 540px; margin-inline: auto; }
+    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    h1 { font-size: 1.25rem; margin: 0; letter-spacing: 0.3px; }
+    h1 span { color: #ffd700; }
+    .badge { font-size: 0.72rem; background: #2b2b30; padding: 4px 8px; border-radius: 6px; color: var(--muted); }
+    .panel { background: var(--card-bg); border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 12px; }
+    .api-row { display: flex; gap: 8px; }
+    input[type="password"], input[type="text"] {
+      flex: 1; background: #141416; border: 1px solid var(--border); color: var(--text);
+      padding: 10px; border-radius: 8px; font-size: 0.9rem;
+    }
+    button {
+      border: none; border-radius: 8px; padding: 10px 14px; font-weight: 700; color: white;
+      cursor: pointer; font-size: 0.9rem; transition: opacity 0.15s;
+    }
+    button:active { opacity: 0.8; }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-blue { background: var(--blue); }
+    .btn-green { background: var(--green); width: 100%; padding: 14px; font-size: 1.05rem; }
+    .btn-gold { background: var(--gold); }
+    .btn-dark { background: #38383f; }
+    .mode-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+    .mode-btn { padding: 11px; background: #2c2c31; color: var(--muted); border: 2px solid transparent; }
+    .mode-btn.active-cards { background: #0f2942; color: #fff; border-color: var(--blue); }
+    .mode-btn.active-coins { background: #3a2608; color: #ffd700; border-color: var(--gold); }
+    .photo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+    .photo-slot {
+      background: #141416; border: 2px dashed var(--border); border-radius: 10px;
+      height: 165px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      overflow: hidden; position: relative; cursor: pointer; text-align: center; padding: 8px;
+    }
+    .photo-slot img { width: 100%; height: 100%; object-fit: cover; position: absolute; inset: 0; }
+    .photo-slot span { font-size: 0.85rem; font-weight: 600; color: var(--muted); z-index: 1; }
+    .photo-slot small { font-size: 0.72rem; color: #71717a; margin-top: 4px; z-index: 1; }
+    #status { text-align: center; font-weight: 700; color: #ffd700; font-size: 0.92rem; margin: 10px 0 4px; min-height: 20px; }
+    .history-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .scan-card {
+      background: #18181b; border: 1px solid var(--border); border-radius: 10px;
+      padding: 10px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center;
+    }
+    .scan-title { font-weight: 700; font-size: 0.95rem; margin-bottom: 3px; }
+    .scan-sub { font-size: 0.8rem; color: var(--muted); }
+    .scan-val { text-align: right; }
+    .val-price { font-weight: 800; color: #4ade80; font-size: 1rem; }
+    .val-grade { font-size: 0.78rem; color: #fbbf24; }
+    .disclaimer { font-size: 0.72rem; color: var(--muted); text-align: center; margin-top: 10px; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>BenchScan <span>Pro Go</span></h1>
+    <div class="badge">Mobile Field Companion</div>
+  </header>
+
+  <!-- API Key Setup -->
+  <div class="panel">
+    <div class="api-row">
+      <input type="password" id="apiKeyInput" placeholder="Paste Gemini API Key (BYOK)..." />
+      <button class="btn-blue" onclick="saveApiKey()">Save</button>
+    </div>
+  </div>
+
+  <!-- Mode Switcher -->
+  <div class="mode-switch">
+    <button id="btnModeCards" class="mode-btn active-cards" onclick="setMode('Cards')">Sports Cards</button>
+    <button id="btnModeCoins" class="mode-btn" onclick="setMode('Coins')">Coins</button>
+  </div>
+
+  <!-- Camera Capture Panel -->
+  <div class="panel">
+    <input type="file" id="camInput1" accept="image/*" capture="environment" hidden onchange="handleCapture(1, this)" />
+    <input type="file" id="camInput2" accept="image/*" capture="environment" hidden onchange="handleCapture(2, this)" />
+
+    <div class="photo-grid">
+      <div class="photo-slot" id="slot1" onclick="document.getElementById('camInput1').click()">
+        <span id="label1">1. Tap for FRONT</span>
+        <small>Opens rear camera</small>
+      </div>
+      <div class="photo-slot" id="slot2" onclick="document.getElementById('camInput2').click()">
+        <span id="label2">2. Tap for BACK</span>
+        <small>Opens rear camera</small>
+      </div>
+    </div>
+
+    <button id="analyzeBtn" class="btn-green" onclick="analyzeItem()" disabled>Analyze with Gemini AI</button>
+    <div id="status">Ready! Tap Box 1 to snap the Front.</div>
+  </div>
+
+  <!-- Recent Scans & CSV Export -->
+  <div class="panel">
+    <div class="history-header">
+      <strong style="font-size: 0.95rem;">Field Scans (<span id="scanCount">0</span>)</strong>
+      <div style="display:flex; gap:6px;">
+        <button class="btn-gold" style="padding:6px 10px; font-size:0.8rem;" onclick="exportCSV()">Export CSV</button>
+        <button class="btn-dark" style="padding:6px 10px; font-size:0.8rem;" onclick="clearHistory()">Clear</button>
+      </div>
+    </div>
+    <div id="historyList"></div>
+  </div>
+
+  <div class="disclaimer">
+    Grades and dollar values are AI estimates for reference only, not professional appraisals.
+  </div>
+  <script>
+    let currentMode = "Cards";
+    let base64Side1 = null;
+    let base64Side2 = null;
+    let scanHistory = JSON.parse(localStorage.getItem("benchscan_mobile_history") || "[]");
+
+    // Load saved API key & history on startup
+    window.addEventListener("DOMContentLoaded", () => {
+      const savedKey = localStorage.getItem("benchscan_gemini_key") || "";
+      document.getElementById("apiKeyInput").value = savedKey;
+      renderHistory();
+    });
+
+    function saveApiKey() {
+      const key = document.getElementById("apiKeyInput").value.trim();
+      if (!key) return alert("Please enter a valid Gemini API key.");
+      localStorage.setItem("benchscan_gemini_key", key);
+      setStatus("API Key saved on device!");
+    }
+
+    function setStatus(msg) {
+      document.getElementById("status").textContent = msg;
+    }
+
+    function setMode(mode) {
+      currentMode = mode;
+      document.getElementById("btnModeCards").className = mode === "Cards" ? "mode-btn active-cards" : "mode-btn";
+      document.getElementById("btnModeCoins").className = mode === "Coins" ? "mode-btn active-coins" : "mode-btn";
+      resetSlots();
+      renderHistory();
+    }
+
+    function resetSlots() {
+      base64Side1 = null;
+      base64Side2 = null;
+      document.getElementById("camInput1").value = "";
+      document.getElementById("camInput2").value = "";
+      const side1Text = currentMode === "Cards" ? "1. Tap for FRONT" : "1. Tap for OBVERSE";
+      const side2Text = currentMode === "Cards" ? "2. Tap for BACK" : "2. Tap for REVERSE";
+      document.getElementById("slot1").innerHTML = `<span>${side1Text}</span><small>Opens rear camera</small>`;
+      document.getElementById("slot2").innerHTML = `<span>${side2Text}</span><small>Opens rear camera</small>`;
+      document.getElementById("analyzeBtn").disabled = true;
+      setStatus(currentMode === "Cards" ? "Card Mode: Tap Box 1 for Front." : "Coin Mode: Tap Box 1 for Obverse.");
+    }
+
+    function handleCapture(slotNum, inputEl) {
+      const file = inputEl.files;
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          // Compress image to max 850px height for fast cellular uploads
+          const maxH = 850;
+          let w = img.width, h = img.height;
+          if (h > maxH) {
+            w = Math.round(w * (maxH / h));
+            h = maxH;
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = w;
+          canvas.height = h;
+          canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+          const dataUrl = canvas.toDataURL("image/jpeg", 0.86);
+          const rawBase64 = dataUrl.split(",");
+
+          document.getElementById(`slot${slotNum}`).innerHTML = `<img src="${dataUrl}" alt="Side ${slotNum}" />`;
+
+          if (slotNum === 1) {
+            base64Side1 = rawBase64;
+            setStatus(currentMode === "Cards" ? "Front ready! Tap Box 2 for Back." : "Obverse ready! Tap Box 2 for Reverse.");
+          } else {
+            base64Side2 = rawBase64;
+            setStatus("Both sides ready! Tap Analyze.");
+          }
+
+          if (base64Side1 && base64Side2) {
+            document.getElementById("analyzeBtn").disabled = false;
+          }
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function analyzeItem() {
+      const apiKey = (document.getElementById("apiKeyInput").value || localStorage.getItem("benchscan_gemini_key") || "").trim();
+      if (!apiKey) return alert("Please paste and save your Gemini API Key at the top first.");
+      if (!base64Side1 || !base64Side2) return;
+
+      const btn = document.getElementById("analyzeBtn");
+      btn.disabled = true;
+      btn.textContent = "Reading with Gemini AI...";
+      setStatus(`Analyzing ${currentMode === "Cards" ? "card" : "coin"}...`);
+
+      const isCard = currentMode === "Cards";
+      const prompt = isCard
+        ? `Analyze the front and back of this sports card. Return ONLY valid JSON with these exact keys:
+           {"sport":"Baseball|Football|Hockey|Basketball|Soccer|Other","year":"","manufacturer":"","set_name":"","card_number":"","player_name":"","team":"","parallel_or_insert":"","is_rookie":false,"serial_numbered":"","estimated_condition":"","condition_notes":"","estimated_raw_value":""}`
+        : `Analyze the obverse (front) and reverse (back) of this coin. Return ONLY valid JSON with these exact keys:
+           {"country":"","year":"","mint_mark":"","denomination":"","coin_type":"","composition":"","estimated_grade":"","condition_notes":"","estimated_value":""}`;
+
+      const models = ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-3.8-flash"];
+      let parsed = null;
+      let lastError = "";
+
+      for (const model of models) {
+        try {
+          const res = await fetch(`https://googleapis.com{model}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              contents: [{
+                parts: [
+                  { inline_data: { mime_type: "image/jpeg", data: base64Side1 } },
+                  { inline_data: { mime_type: "image/jpeg", data: base64Side2 } },
+                  { text: prompt }
+                ]
+              }],
+              generationConfig: { responseMimeType: "application/json", temperature: 0.1 }
+            })
+          });
+
+          if (!res.ok) {
+            lastError = `API ${res.status}`;
+            continue;
+          }
+
+          const json = await res.json();
+          const rawText = json.candidates?.[0]?.content?.parts?.[0]?.text || "";
+          parsed = JSON.parse(rawText);
+          break;
+        } catch (err) {
+          lastError = err.message;
+        }
+      }
+
+      btn.textContent = "Analyze with Gemini AI";
+
+      if (!parsed) {
+        btn.disabled = false;
+        setStatus(`Error: ${lastError || "Could not read item. Try again."}`);
+        return;
+      }
+
+      parsed._mode = currentMode;
+      parsed._timestamp = new Date().toLocaleString();
+      scanHistory.unshift(parsed);
+      localStorage.setItem("benchscan_mobile_history", JSON.stringify(scanHistory));
+
+      renderHistory();
+      resetSlots();
+      setStatus(isCard
+        ? `Saved: ${parsed.player_name} (${parsed.year}) - ${parsed.estimated_raw_value}`
+        : `Saved: ${parsed.year}-${parsed.mint_mark} ${parsed.coin_type} - ${parsed.estimated_value}`
+      );
+    }
+
+    function renderHistory() {
+      const list = document.getElementById("historyList");
+      const filtered = scanHistory.filter(item => item._mode === currentMode);
+      document.getElementById("scanCount").textContent = filtered.length;
+
+      if (filtered.length === 0) {
+        list.innerHTML = `<div style="color:#71717a; font-size:0.85rem; text-align:center; padding:12px;">No ${currentMode.toLowerCase()} scanned yet.</div>`;
+        return;
+      }
+
+      list.innerHTML = filtered.map(item => {
+        if (item._mode === "Cards") {
+          return `
+            <div class="scan-card">
+              <div>
+                <div class="scan-title">${item.year} ${item.player_name} #${item.card_number}</div>
+                <div class="scan-sub">${item.sport} • ${item.manufacturer} ${item.set_name}</div>
+              </div>
+              <div class="scan-val">
+                <div class="val-price">${item.estimated_raw_value}</div>
+                <div class="val-grade">${item.estimated_condition}</div>
+              </div>
+            </div>`;
+        } else {
+          return `
+            <div class="scan-card">
+              <div>
+                <div class="scan-title">${item.year}-${item.mint_mark} ${item.coin_type}</div>
+                <div class="scan-sub">${item.country} • ${item.denomination} (${item.composition})</div>
+              </div>
+              <div class="scan-val">
+                <div class="val-price">${item.estimated_value}</div>
+                <div class="val-grade">${item.estimated_grade}</div>
+              </div>
+            </div>`;
+        }
+      }).join("");
+    }
+
+    function exportCSV() {
+      const filtered = scanHistory.filter(item => item._mode === currentMode);
+      if (filtered.length === 0) return alert(`No ${currentMode.toLowerCase()} to export yet.`);
+
+      const headers = currentMode === "Cards"
+        ? ["Timestamp","Sport","Year","Manufacturer","Set","Card #","Player Name","Team","Parallel","Rookie","Serial #","Est. Condition","Notes","Est. Raw Value"]
+        : ["Timestamp","Country","Year","Mint Mark","Denomination","Coin Type","Composition","Est. Grade","Notes","Est. Value"];
+
+      const rows = filtered.map(i => currentMode === "Cards"
+        ? [i._timestamp, i.sport, i.year, i.manufacturer, i.set_name, i.card_number, i.player_name, i.team, i.parallel_or_insert, i.is_rookie ? "Yes" : "No", i.serial_numbered, i.estimated_condition, i.condition_notes, i.estimated_raw_value]
+        : [i._timestamp, i.country, i.year, i.mint_mark, i.denomination, i.coin_type, i.composition, i.estimated_grade, i.condition_notes, i.estimated_value]
+      );
+
+      const csv = [headers, ...rows].map(r => r.map(v => `"${String(v ?? "").replace(/"/g, '""')}"`).join(",")).join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `BenchScanPro_${currentMode}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function clearHistory() {
+      if (!confirm(`Clear all saved ${currentMode.toLowerCase()} from this phone?`)) return;
+      scanHistory = scanHistory.filter(item => item._mode !== currentMode);
+      localStorage.setItem("benchscan_mobile_history", JSON.stringify(scanHistory));
+      renderHistory();
+    }
