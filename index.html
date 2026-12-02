@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <!-- BenchScan Pro Mobile — Blue & White Collector Theme -->
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -16,7 +15,6 @@
       c.height = 64;
       const ctx = c.getContext("2d");
 
-      // Deep Navy (#1a2744) Rounded Square Base
       ctx.fillStyle = "#1a2744";
       ctx.beginPath();
       ctx.roundRect(2, 2, 60, 60, 14);
@@ -25,7 +23,6 @@
       ctx.lineWidth = 3;
       ctx.stroke();
 
-      // Sky Blue (#38bdf8) HUD Corner Brackets
       ctx.strokeStyle = "#38bdf8";
       ctx.lineWidth = 3;
       ctx.beginPath();
@@ -35,7 +32,6 @@
       ctx.moveTo(45, 53); ctx.lineTo(53, 53); ctx.lineTo(53, 45);
       ctx.stroke();
 
-      // Graded Card Slab
       ctx.save();
       ctx.translate(26, 31);
       ctx.rotate(-0.14);
@@ -48,7 +44,6 @@
       ctx.fillRect(-8, -13, 16, 5);
       ctx.restore();
 
-      // Soft Sky Coin
       ctx.fillStyle = "#1a2744";
       ctx.strokeStyle = "#e0f2fe";
       ctx.lineWidth = 3;
@@ -57,7 +52,6 @@
       ctx.fill();
       ctx.stroke();
 
-      // Sky Blue Laser Scan Line
       ctx.strokeStyle = "#38bdf8";
       ctx.lineWidth = 2.5;
       ctx.beginPath();
@@ -195,7 +189,6 @@
   <div id="historyList" class="history"></div>
   <div class="disclaimer">Disclaimer: Grades and dollar values are AI estimates for reference only, not professional appraisals.</div>
   <canvas id="captureCanvas" style="display:none;"></canvas>
-
   <div id="auth-modal" style="display:none; position:fixed; inset:0; z-index:50; background:rgba(26,39,68,0.75); backdrop-filter:blur(4px); align-items:center; justify-content:center; padding:16px;">
     <div style="width:100%; max-width:400px; border-radius:16px; background:#f8fafc; border:2px solid #bae6fd; padding:24px; color:#0a0a0a; box-shadow:0 20px 40px rgba(0,0,0,0.25);">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
@@ -243,9 +236,7 @@
       </div>
     </div>
   </div>
-
   <script>
-        // Supabase & Subscription Setup
     const SUPABASE_URL = "https://supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_qGqHGl3lpR0QdwAkCmUWxQ_iZRkt5u1";
     const STRIPE_PAYMENT_LINK = "https://stripe.com";
@@ -256,9 +247,7 @@
       if (window.supabase && typeof window.supabase.createClient === "function") {
         sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
       }
-    } catch (e) {
-      console.warn("Supabase init skipped:", e);
-    }
+    } catch (e) {}
 
     let currentUser = null;
     let userProfile = null;
@@ -284,7 +273,7 @@
     async function handleEmailAuth(e) {
       e.preventDefault();
       if (!sb) {
-        alert("Auth service unavailable offline. Check internet connection.");
+        alert("Auth service unavailable offline.");
         return;
       }
       const email = document.getElementById("auth-email").value.trim();
@@ -318,7 +307,6 @@
         submitBtn.disabled = false;
       }
     }
-
     async function signOutUser() {
       if (sb) {
         try { await sb.auth.signOut(); } catch (e) {}
@@ -418,8 +406,6 @@
         badge.textContent = "FREE (" + ((userProfile && userProfile.scans_this_month) || 0) + "/" + FREE_SCAN_LIMIT + ")";
       }
     }
-
-    // Keep "" for public GitHub Pages builds so your personal API key isn't exposed.
     const STOREFRONT_API_KEY = "";
     const DEFAULT_ZOOMS = { Cards: 1.0, Coins: 2.2, Comics: 1.0, Stamps: 2.0, Anything: 1.0 };
     let zoomPrefs = Object.assign({}, DEFAULT_ZOOMS);
@@ -457,43 +443,9 @@
       window.open("https://google.com", "_blank");
     }
 
-    async function initApp() {
-      startCamera();
-
-      if (STOREFRONT_API_KEY.trim()) {
-        document.getElementById("keyBar").style.display = "none";
-        document.getElementById("storefrontBadge").style.display = "inline";
-      } else {
-        try {
-          document.getElementById("apiKeyInput").value = localStorage.getItem("benchscan_api_key") || "";
-        } catch (e) {}
-      }
-
-      applyZoomUI(zoomPrefs[currentMode] || 1.0);
-      renderHistory();
-
-      if (sb) {
-        try {
-          const sessionRes = await sb.auth.getSession();
-          const session = sessionRes && sessionRes.data && sessionRes.data.session;
-          if (session && session.user) {
-            currentUser = session.user;
-            await loadOrCreateProfile(currentUser);
-          }
-        } catch (err) {
-          console.warn("Auth init warning:", err);
-        }
-      }
-      updateSubscriptionUI();
-
-      if (!currentUser && new URLSearchParams(window.location.search).get("auth") === "1") {
-        openAuthModal();
-      }
-    }
-
     async function startCamera() {
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        statusEl.textContent = "Camera requires HTTPS (open via your GitHub Pages https:// link, not a local file).";
+        statusEl.textContent = "Camera API unavailable in this browser.";
         return;
       }
       try {
@@ -502,9 +454,15 @@
           audio: false
         });
         video.srcObject = stream;
-      } catch (err) {
-
-                statusEl.textContent = "Camera blocked: Allow camera permissions in browser settings.";
+        await video.play();
+      } catch (err1) {
+        try {
+          const fallbackStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+          video.srcObject = fallbackStream;
+          await video.play();
+        } catch (err2) {
+          statusEl.textContent = "Camera blocked or not found: " + (err2.message || "Check browser camera permissions");
+        }
       }
     }
 
@@ -551,8 +509,7 @@
       applyZoomUI(zoomPrefs[mode] || 1.0);
       resetItem();
     }
-
-function captureCroppedDataUrl() {
+    function captureCroppedDataUrl() {
       const vw = video.videoWidth || 1280;
       const vh = video.videoHeight || 720;
       const zoom = parseFloat(document.getElementById("zoomSlider").value) || 1.0;
@@ -628,7 +585,7 @@ function captureCroppedDataUrl() {
     function resetItem() {
       if (isProcessing) return;
       sideIdx = 0;
-      capturedBlobs = [];
+      capturedBlobs = new Array();
       frontOnlyBtn.style.display = "none";
       snapBtn.style.background = "#2563eb";
 
@@ -649,7 +606,6 @@ function captureCroppedDataUrl() {
       snapBtn.textContent = btnMap[currentMode];
       statusEl.textContent = statusMap[currentMode];
     }
-
     function getPromptForMode(mode) {
       if (mode === "Cards") {
         return 'Analyze this sports card (front and back). Return ONLY valid JSON with keys: {"mode":"Cards","sport":"Baseball|Football|Hockey|Basketball|Soccer|Other","year":"","manufacturer":"","set_name":"","card_number":"","player_name":"","team":"","parallel_or_insert":"","is_rookie":"Yes|No","estimated_condition":"","condition_notes":"","estimated_value":"$X - $Y"}';
@@ -687,7 +643,7 @@ function captureCroppedDataUrl() {
           parts.push({ inline_data: { mime_type: "image/jpeg", data: dataUrl.split(",")[1] } });
         });
 
-        const endpoint = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=" + encodeURIComponent(apiKey);
+        const endpoint = "https://googleapis.com" + encodeURIComponent(apiKey);
         const res = await fetch(endpoint, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -709,9 +665,7 @@ function captureCroppedDataUrl() {
         });
         try {
           localStorage.setItem("benchscan_history", JSON.stringify(scanHistory));
-        } catch (storageErr) {
-          console.warn("Local storage full:", storageErr);
-        }
+        } catch (storageErr) {}
         renderHistory();
       } catch (err) {
         alert("Scan failed: " + err.message);
@@ -740,38 +694,34 @@ function captureCroppedDataUrl() {
       const item = scanHistory[index];
       if (!item) return;
       const q = buildEbayQuery(item);
-      window.open("https://www.ebay.com/sch/i.html?_nkw=" + encodeURIComponent(q) + "&LH_Sold=1&LH_Complete=1", "_blank");
+      window.open("https://ebay.com" + encodeURIComponent(q) + "&LH_Sold=1&LH_Complete=1", "_blank");
     }
-
     function parseValueRange(str) {
-      var matches = String(str || "").match(/\d+(?:,\d{3})*(?:\.\d+)?/g);
+      const matches = String(str || "").match(/\d+(?:,\d{3})*(?:\.\d+)?/g);
       if (!matches || matches.length === 0) {
         return new Array(0, 0);
       }
-      var nums = matches.map(function(n) {
-        return parseFloat(n.replace(/,/g, "")) || 0;
-      });
+      const nums = matches.map(function(n) { return parseFloat(n.replace(/,/g, "")) || 0; });
       return new Array(Math.min.apply(null, nums), Math.max.apply(null, nums));
     }
 
     function renderHistory() {
-      var list = document.getElementById("historyList");
+      const list = document.getElementById("historyList");
       if (!list) return;
       list.innerHTML = "";
-      var lowSum = 0;
-      var highSum = 0;
+      let lowSum = 0, highSum = 0;
 
       scanHistory.forEach(function(item, idx) {
-        var range = parseValueRange(item.data && item.data.estimated_value);
+        const range = parseValueRange(item.data && item.data.estimated_value);
         lowSum += range[0];
         highSum += range[1];
 
-        var grade = (item.data && (item.data.estimated_condition || item.data.estimated_grade)) || "";
-        var card = document.createElement("div");
+        const grade = (item.data && (item.data.estimated_condition || item.data.estimated_grade)) || "";
+        const card = document.createElement("div");
         card.className = "scan-card";
 
-        var thumb1Html = item.thumb1 ? '<img src="' + item.thumb1 + '" alt="Front" />' : '';
-        var thumb2Html = item.thumb2 ? '<img src="' + item.thumb2 + '" alt="Back" />' : '';
+        const thumb1Html = item.thumb1 ? '<img src="' + item.thumb1 + '" alt="Front" />' : '';
+        const thumb2Html = item.thumb2 ? '<img src="' + item.thumb2 + '" alt="Back" />' : '';
 
         card.innerHTML =
           '<div class="scan-thumbs">' + thumb1Html + thumb2Html + '</div>' +
@@ -787,59 +737,94 @@ function captureCroppedDataUrl() {
         list.appendChild(card);
       });
 
-      var totalEl = document.getElementById("sessionTotal");
+      const totalEl = document.getElementById("sessionTotal");
       if (totalEl) {
         totalEl.textContent = Math.abs(highSum - lowSum) < 0.01
           ? "Session Est. Total: $" + lowSum.toFixed(2)
           : "Session Est. Total: $" + lowSum.toFixed(2) + " – $" + highSum.toFixed(2);
       }
     }
-function clearHistory() {
-if (!confirm("Clear all scanned items from this mobile session?")) return;
-scanHistory = [];
-localStorage.removeItem("benchscan_history");
-renderHistory();
-}
-function exportCSV() {
-if (!scanHistory.length) return alert("Scan at least one item first.");
-const rows = [["Category", "Title", "Grade/Condition", "Notes", "Est. Value"]];
-scanHistory.forEach(function(item) {
-const d = item.data || {};
-rows.push([
-item.mode,
-buildTitle(item),
-d.estimated_condition || d.estimated_grade || "",
-d.condition_notes || "",
-d.estimated_value || ""
-]);
-});
-const csvContent = "\uFEFF" + rows.map(function(r) {
-return r.map(function(v) { return '"' + String(v).replace(/"/g, '""') + '"'; }).join(",");
-}).join("\n");
-downloadFile(csvContent, "BenchScan_Mobile_" + Date.now() + ".csv", "text/csv;charset=utf-8;");
-}
-function exportPhotoSheet() {
-if (!scanHistory.length) return alert("Scan at least one item first.");
-let html = 'table{border-collapse:collapse;width:100%;font-family:Arial}th,td{border:1px solid #999;padding:8px;text-align:left;vertical-align:middle}img{height:110px}BenchScan Pro ExportFrontBackCategoryItem DetailsGradeNotesEst. Value';
-scanHistory.forEach(function(item) {
-const d = item.data || {};
-const t1 = item.thumb1 ? '' : '';
-const t2 = item.thumb2 ? '' : '';
-html += '' + t1 + '' + t2 + '' + escapeHtml(item.mode) + '' + escapeHtml(buildTitle(item)) + '' + escapeHtml(d.estimated_condition || d.estimated_grade || "") + '' + escapeHtml(d.condition_notes || "") + '' + escapeHtml(d.estimated_value || "") + '';
-});
-html += '';
-downloadFile(html, "BenchScan_PhotoSheet_" + Date.now() + ".xls", "application/vnd.ms-excel");
-}
-function downloadFile(content, filename, mime) {
-const blob = new Blob([content], { type: mime });
-const a = document.createElement("a");
-a.href = URL.createObjectURL(blob);
-a.download = filename;
-a.click();
-}
-initApp();
+
+    function clearHistory() {
+      if (!confirm("Clear all scanned items from this mobile session?")) return;
+      scanHistory = new Array();
+      try { localStorage.removeItem("benchscan_history"); } catch (e) {}
+      renderHistory();
+    }
+
+    function exportCSV() {
+      if (!scanHistory.length) return alert("Scan at least one item first.");
+      const rows = [["Category", "Title", "Grade/Condition", "Notes", "Est. Value"]];
+      scanHistory.forEach(function(item) {
+        const d = item.data || {};
+        rows.push([
+          item.mode,
+          buildTitle(item),
+          d.estimated_condition || d.estimated_grade || "",
+          d.condition_notes || "",
+          d.estimated_value || ""
+        ]);
+      });
+      const csvContent = "\uFEFF" + rows.map(function(r) {
+        return r.map(function(v) { return '"' + String(v).replace(/"/g, '""') + '"'; }).join(",");
+      }).join("\n");
+      downloadFile(csvContent, "BenchScan_Mobile_" + Date.now() + ".csv", "text/csv;charset=utf-8;");
+    }
+
+    function exportPhotoSheet() {
+      if (!scanHistory.length) return alert("Scan at least one item first.");
+      let html = '<html><head><meta charset="utf-8"><style>table{border-collapse:collapse;width:100%;font-family:Arial}th,td{border:1px solid #999;padding:8px;text-align:left;vertical-align:middle}img{height:110px}</style></head><body><h2>BenchScan Pro Export</h2><table><tr><th>Front</th><th>Back</th><th>Category</th><th>Item Details</th><th>Grade</th><th>Notes</th><th>Est. Value</th></tr>';
+      scanHistory.forEach(function(item) {
+        const d = item.data || {};
+        const t1 = item.thumb1 ? '<img src="' + item.thumb1 + '">' : '';
+        const t2 = item.thumb2 ? '<img src="' + item.thumb2 + '">' : '';
+        html += '<tr><td>' + t1 + '</td><td>' + t2 + '</td><td>' + escapeHtml(item.mode) + '</td><td>' + escapeHtml(buildTitle(item)) + '</td><td>' + escapeHtml(d.estimated_condition || d.estimated_grade || "") + '</td><td>' + escapeHtml(d.condition_notes || "") + '</td><td>' + escapeHtml(d.estimated_value || "") + '</td></tr>';
+      });
+      html += '</table></body></html>';
+      downloadFile(html, "BenchScan_PhotoSheet_" + Date.now() + ".xls", "application/vnd.ms-excel");
+    }
+
+    function downloadFile(content, filename, mime) {
+      const blob = new Blob([content], { type: mime });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      a.click();
+    }
+
+    async function initApp() {
+      startCamera();
+
+      if (STOREFRONT_API_KEY.trim()) {
+        document.getElementById("keyBar").style.display = "none";
+        document.getElementById("storefrontBadge").style.display = "inline";
+      } else {
+        try {
+          document.getElementById("apiKeyInput").value = localStorage.getItem("benchscan_api_key") || "";
+        } catch (e) {}
+      }
+
+      applyZoomUI(zoomPrefs[currentMode] || 1.0);
+      renderHistory();
+
+      if (sb) {
+        try {
+          const sessionRes = await sb.auth.getSession();
+          const session = sessionRes && sessionRes.data && sessionRes.data.session;
+          if (session && session.user) {
+            currentUser = session.user;
+            await loadOrCreateProfile(currentUser);
+          }
+        } catch (err) {}
+      }
+      updateSubscriptionUI();
+
+      if (!currentUser && new URLSearchParams(window.location.search).get("auth") === "1") {
+        openAuthModal();
+      }
+    }
+
+    initApp();
   </script>
-</body>
-</html>
 </body>
 </html>
