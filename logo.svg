@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://w3.org" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <!-- Deep Cobalt Background Gradient -->
+    <linearGradient id="cobaltBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0f2557" />
+      <stop offset="55%" stop-color="#091534" />
+      <stop offset="100%" stop-color="#04091a" />
+    </linearGradient>
+
+    <!-- Electric Cobalt / Cyan Accent -->
+    <linearGradient id="electricBlue" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#60a5fa" />
+      <stop offset="50%" stop-color="#2563eb" />
+      <stop offset="100%" stop-color="#1d4ed8" />
+    </linearGradient>
+
+    <!-- Brushed Silver / Platinum Metallic -->
+    <linearGradient id="silverGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f8fafc" />
+      <stop offset="45%" stop-color="#cbd5e1" />
+      <stop offset="100%" stop-color="#64748b" />
+    </linearGradient>
+
+    <!-- Holographic Card Foil -->
+    <linearGradient id="holoFoil" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.35" />
+      <stop offset="50%" stop-color="#818cf8" stop-opacity="0.2" />
+      <stop offset="100%" stop-color="#2dd4bf" stop-opacity="0.35" />
+    </linearGradient>
+
+    <!-- Subtle Tech Grid Pattern -->
+    <pattern id="techGrid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#3b82f6" stroke-width="0.7" stroke-opacity="0.18" />
+    </pattern>
+  </defs>
+
+  <!-- App Icon Rounded Base -->
+  <rect x="16" y="16" width="480" height="480" rx="108" fill="url(#cobaltBg)" stroke="url(#electricBlue)" stroke-width="5" />
+  <rect x="24" y="24" width="464" height="464" rx="100" fill="url(#techGrid)" />
+
+  <!-- PCB Circuit Traces & Solder Nodes -->
+  <g fill="none" stroke="#3b82f6" stroke-width="2.5" stroke-opacity="0.45" stroke-linecap="round">
+    <polyline points="56,140 96,140 120,164" />
+    <polyline points="56,310 88,310 112,286" />
+    <polyline points="456,140 416,140 392,164" />
+    <polyline points="456,310 424,310 400,286" />
+  </g>
+  <g fill="#60a5fa">
+    <circle cx="56" cy="140" r="4" />
+    <circle cx="56" cy="310" r="4" />
+    <circle cx="456" cy="140" r="4" />
+    <circle cx="456" cy="310" r="4" />
+  </g>
+
+  <!-- Nerdy HUD Target Brackets -->
+  <g fill="none" stroke="#38bdf8" stroke-width="6" stroke-linecap="square">
+    <path d="M 92 128 L 92 84 L 136 84" />
+    <path d="M 376 84 L 420 84 L 420 128" />
+    <path d="M 92 332 L 92 376 L 136 376" />
+    <path d="M 376 376 L 420 376 L 420 332" />
+  </g>
+
+  <!-- Top Telemetry Micro-Readout -->
+  <text x="256" y="96" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" font-weight="700" letter-spacing="1.5" fill="#60a5fa" opacity="0.85">
+    [SYS.VISION // 99.8% CONF]
+  </text>
+
+  <!-- Graded Card Slab with Centering Grid Overlay -->
+  <g transform="translate(218, 232) rotate(-7)">
+    <rect x="-76" y="-110" width="152" height="220" rx="12" fill="#091534" stroke="url(#silverGrad)" stroke-width="4" />
+    <rect x="-64" y="-98" width="128" height="28" rx="4" fill="url(#electricBlue)" />
+    <text x="0" y="-79" text-anchor="middle" font-family="ui-monospace, monospace" font-weight="800" font-size="14" letter-spacing="1" fill="#f8fafc">PSA-10 // AI</text>
+    <rect x="-64" y="-62" width="128" height="158" rx="6" fill="url(#holoFoil)" stroke="#38bdf8" stroke-width="2" />
+    <line x1="-54" y1="-62" x2="-54" y2="96" stroke="#38bdf8" stroke-width="1.2" stroke-dasharray="4 3" />
+    <line x1="54" y1="-62" x2="54" y2="96" stroke="#38bdf8" stroke-width="1.2" stroke-dasharray="4 3" />
+    <line x1="-64" y1="-52" x2="64" y2="-52" stroke="#38bdf8" stroke-width="1.2" stroke-dasharray="4 3" />
+    <line x1="-64" y1="86" x2="64" y2="86" stroke="#38bdf8" stroke-width="1.2" stroke-dasharray="4 3" />
+    <polygon points="0,-28 28,-10 28,24 0,42 -28,24 -28,-10" fill="none" stroke="url(#silverGrad)" stroke-width="3" />
+    <polygon points="0,-28 24,14 -24,14" fill="none" stroke="#60a5fa" stroke-width="2" />
+    <line x1="0" y1="-28" x2="0" y2="42" stroke="#60a5fa" stroke-width="1.5" opacity="0.7" />
+  </g>
+
+  <!-- Numismatic Coin with Micrometer Ring -->
+  <g transform="translate(322, 274)">
+    <circle cx="0" cy="0" r="76" fill="none" stroke="#38bdf8" stroke-width="3" stroke-dasharray="2 8" />
+    <circle cx="0" cy="0" r="64" fill="#0b193d" stroke="url(#silverGrad)" stroke-width="7" />
+    <circle cx="0" cy="0" r="49" fill="none" stroke="#3b82f6" stroke-width="2" stroke-dasharray="6 4" />
+    <text x="0" y="-6" text-anchor="middle" font-family="ui-monospace, monospace" font-weight="900" font-size="22" fill="url(#silverGrad)">0x01</text>
+    <text x="0" y="18" text-anchor="middle" font-family="ui-monospace, monospace" font-weight="700" font-size="13" letter-spacing="1" fill="#38bdf8">MINT</text>
+  </g>
+
+  <!-- Laser Scan Line -->
+  <line x1="82" y1="234" x2="430" y2="234" stroke="#38bdf8" stroke-width="3" stroke-opacity="0.9" />
+  <circle cx="82" cy="234" r="4" fill="#38bdf8" />
+  <circle cx="430" cy="234" r="4" fill="#38bdf8" />
+
+  <!-- Bottom Terminal Wordmark -->
+  <rect x="64" y="408" width="384" height="50" rx="10" fill="#060d24" stroke="#2563eb" stroke-width="2.5" />
+  <text x="256" y="440" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-weight="800" font-size="24" letter-spacing="1.5" fill="#f8fafc">
+    &gt; BENCHSCAN<tspan fill="#38bdf8">_PRO</tspan>
+  </text>
+</svg>
