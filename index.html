@@ -1,220 +1,150 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<!--  This is the mobile app code base -->
+  <!-- BenchScan Pro Mobile — Blue & White Collector Theme -->
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="theme-color" content="#1e1e1e" />
+  <meta name="theme-color" content="#1a2744" />
   <script src="https://jsdelivr.net"></script>
   <title>BenchScan Pro Mobile — Collectibles AI</title>
   <link id="favicon" rel="icon" type="image/png" />
-<script>
-  (function () {
-    const c = document.createElement("canvas");
-    c.width = 64;
-    c.height = 64;
-    const ctx = c.getContext("2d");
+  <script>
+    (function () {
+      const c = document.createElement("canvas");
+      c.width = 64;
+      c.height = 64;
+      const ctx = c.getContext("2d");
 
-    // Cobalt Rounded Square Base
-    ctx.fillStyle = "#091534";
-    ctx.beginPath();
-    ctx.roundRect(2, 2, 60, 60, 14);
-    ctx.fill();
-    ctx.strokeStyle = "#2563eb";
-    ctx.lineWidth = 3;
-    ctx.stroke();
+      // Deep Navy (#1a2744) Rounded Square Base
+      ctx.fillStyle = "#1a2744";
+      ctx.beginPath();
+      ctx.roundRect(2, 2, 60, 60, 14);
+      ctx.fill();
+      ctx.strokeStyle = "#2563eb";
+      ctx.lineWidth = 3;
+      ctx.stroke();
 
-    // Cyan HUD Corner Brackets
-    ctx.strokeStyle = "#38bdf8";
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.moveTo(11, 19); ctx.lineTo(11, 11); ctx.lineTo(19, 11);
-    ctx.moveTo(45, 11); ctx.lineTo(53, 11); ctx.lineTo(53, 19);
-    ctx.moveTo(11, 45); ctx.lineTo(11, 53); ctx.lineTo(19, 53);
-    ctx.moveTo(45, 53); ctx.lineTo(53, 53); ctx.lineTo(53, 45);
-    ctx.stroke();
+      // Sky Blue (#38bdf8) HUD Corner Brackets
+      ctx.strokeStyle = "#38bdf8";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(11, 19); ctx.lineTo(11, 11); ctx.lineTo(19, 11);
+      ctx.moveTo(45, 11); ctx.lineTo(53, 11); ctx.lineTo(53, 19);
+      ctx.moveTo(11, 45); ctx.lineTo(11, 53); ctx.lineTo(19, 53);
+      ctx.moveTo(45, 53); ctx.lineTo(53, 53); ctx.lineTo(53, 45);
+      ctx.stroke();
 
-    // Graded Card Slab
-    ctx.save();
-    ctx.translate(26, 31);
-    ctx.rotate(-0.14);
-    ctx.fillStyle = "#0f2557";
-    ctx.strokeStyle = "#cbd5e1";
-    ctx.lineWidth = 2.5;
-    ctx.fillRect(-10, -15, 20, 30);
-    ctx.strokeRect(-10, -15, 20, 30);
-    ctx.fillStyle = "#2563eb";
-    ctx.fillRect(-8, -13, 16, 5);
-    ctx.restore();
+      // Graded Card Slab
+      ctx.save();
+      ctx.translate(26, 31);
+      ctx.rotate(-0.14);
+      ctx.fillStyle = "#0f172a";
+      ctx.strokeStyle = "#e0f2fe";
+      ctx.lineWidth = 2.5;
+      ctx.fillRect(-10, -15, 20, 30);
+      ctx.strokeRect(-10, -15, 20, 30);
+      ctx.fillStyle = "#2563eb";
+      ctx.fillRect(-8, -13, 16, 5);
+      ctx.restore();
 
-    // Silver Coin
-    ctx.fillStyle = "#091534";
-    ctx.strokeStyle = "#cbd5e1";
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.arc(41, 37, 10, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
+      // Soft Sky Coin
+      ctx.fillStyle = "#1a2744";
+      ctx.strokeStyle = "#e0f2fe";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(41, 37, 10, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
 
-    // Cyan Laser Scan Line
-    ctx.strokeStyle = "#38bdf8";
-    ctx.lineWidth = 2.5;
-    ctx.beginPath();
-    ctx.moveTo(9, 32);
-    ctx.lineTo(55, 32);
-    ctx.stroke();
+      // Sky Blue Laser Scan Line
+      ctx.strokeStyle = "#38bdf8";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(9, 32);
+      ctx.lineTo(55, 32);
+      ctx.stroke();
 
-    document.getElementById("favicon").href = c.toDataURL("image/png");
-  })();
-</script>
+      document.getElementById("favicon").href = c.toDataURL("image/png");
+    })();
+  </script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: #141414; color: #f3f4f6; padding-bottom: 36px; }
-    header { background: #222; padding: 10px 12px; border-bottom: 1px solid #333; position: sticky; top: 0; z-index: 20; }
+    body { background: #f8fafc; color: #0a0a0a; padding-bottom: 36px; }
+
+    header { background: #1a2744; color: #f8fafc; padding: 12px 14px; border-bottom: 2px solid #2563eb; position: sticky; top: 0; z-index: 20; box-shadow: 0 2px 8px rgba(26, 39, 68, 0.12); }
     .top-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .brand { font-weight: 800; color: #ffd700; font-size: 16px; letter-spacing: 0.3px; }
+    .brand { font-weight: 800; color: #ffffff; font-size: 16px; letter-spacing: 0.3px; }
     .key-bar { display: flex; gap: 6px; margin-top: 8px; align-items: center; }
-    .key-bar input { flex: 1; background: #111; border: 1px solid #444; color: #fff; padding: 7px 10px; border-radius: 6px; font-size: 13px; }
-    .btn { border: none; border-radius: 6px; padding: 7px 11px; font-weight: 700; font-size: 12px; cursor: pointer; color: #fff; }
-    .btn-blue { background: #0078d7; }
-    .btn-green { background: #15803d; }
-    .btn-amber { background: #d97706; }
-    .btn-purple { background: #7c3aed; }
-    .btn-teal { background: #0d9488; }
+    .key-bar input { flex: 1; background: #ffffff; border: 1.5px solid #bae6fd; color: #0a0a0a; padding: 7px 10px; border-radius: 8px; font-size: 13px; }
+    .key-bar input:focus { outline: none; border-color: #38bdf8; }
+
+    .btn { border: none; border-radius: 8px; padding: 8px 12px; font-weight: 700; font-size: 12px; cursor: pointer; color: #ffffff; transition: background 0.15s ease, transform 0.1s ease; }
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.65; cursor: not-allowed; }
+    .btn-blue { background: #2563eb; }
+    .btn-blue:hover { background: #0ea5e9; }
+    .btn-green { background: #16a34a; }
+    .btn-green:hover { background: #15803d; }
+    .btn-amber { background: #0ea5e9; }
+    .btn-amber:hover { background: #0284c7; }
+    .btn-purple { background: #2563eb; }
+    .btn-teal { background: #0ea5e9; }
     .btn-red { background: #dc2626; }
-    .btn-dark { background: #374151; }
+    .btn-dark { background: #1a2744; border: 1px solid #38bdf8; }
 
-    .modes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; padding: 10px 12px 6px; }
-    .mode-btn { background: #262626; color: #d1d5db; border: 1px solid #3a3a3a; padding: 9px 4px; border-radius: 8px; font-weight: 700; font-size: 13px; cursor: pointer; }
-    .mode-btn.active[data-mode="Cards"] { background: #0078d7; color: #fff; border-color: #38bdf8; }
-    .mode-btn.active[data-mode="Coins"] { background: #d97706; color: #fff; border-color: #fbbf24; }
-    .mode-btn.active[data-mode="Comics"] { background: #7c3aed; color: #fff; border-color: #c084fc; }
-    .mode-btn.active[data-mode="Stamps"] { background: #0d9488; color: #fff; border-color: #5eead4; }
+    .modes { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; padding: 12px 12px 6px; max-width: 520px; margin: 0 auto; }
+    .mode-btn { background: #e0f2fe; color: #1a2744; border: 1.5px solid #bae6fd; padding: 9px 4px; border-radius: 8px; font-weight: 700; font-size: 12px; cursor: pointer; transition: all 0.15s ease; }
+    .mode-btn:hover { border-color: #0ea5e9; background: #bae6fd; }
+    .mode-btn.active { background: #2563eb; color: #ffffff; border-color: #0ea5e9; box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25); }
 
-    .cam-wrap { position: relative; width: calc(100% - 24px); max-width: 520px; aspect-ratio: 4 / 3; margin: 6px auto; background: #000; border-radius: 12px; overflow: hidden; border: 2px solid #333; }
+    .cam-wrap { position: relative; width: calc(100% - 24px); max-width: 520px; aspect-ratio: 4 / 3; margin: 8px auto; background: #0f172a; border-radius: 14px; overflow: hidden; border: 2.5px solid #bae6fd; box-shadow: 0 4px 14px rgba(26, 39, 68, 0.08); }
     video { width: 100%; height: 100%; object-fit: cover; transform-origin: center center; }
     .guide-overlay { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; }
-    .guide-box { border: 2.5px solid #22c55e; box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.42); transition: all 0.2s ease; }
-    .guide-Cards { width: 52%; height: 82%; border-radius: 8px; border-color: #22c55e; }
-    .guide-Coins { width: 58%; aspect-ratio: 1 / 1; border-radius: 50%; border-color: #fbbf24; }
-    .guide-Comics { width: 58%; height: 88%; border-radius: 6px; border-color: #c084fc; }
-    .guide-Stamps { width: 54%; aspect-ratio: 1 / 1; border-radius: 6px; border-color: #2dd4bf; }
-	.guide-Anything { width: 78%; height: 76%; border-radius: 12px; border-color: #f43f5e; }
-    .mode-btn.active[data-mode="Anything"] { background: #e11d48; color: #fff; border-color: #fda4af; }
+    .guide-box { border: 2.5px solid #38bdf8; box-shadow: 0 0 0 9999px rgba(26, 39, 68, 0.42); transition: all 0.2s ease; }
+    .guide-Cards { width: 52%; height: 82%; border-radius: 8px; }
+    .guide-Coins { width: 58%; aspect-ratio: 1 / 1; border-radius: 50%; }
+    .guide-Comics { width: 58%; height: 88%; border-radius: 6px; }
+    .guide-Stamps { width: 54%; aspect-ratio: 1 / 1; border-radius: 6px; }
+    .guide-Anything { width: 78%; height: 76%; border-radius: 12px; }
 
-    .zoom-bar { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 6px 14px; max-width: 520px; margin: 0 auto; }
-    .zoom-bar input[type="range"] { flex: 1; accent-color: #ffd700; }
-    .zoom-val { color: #ffd700; font-weight: 800; font-size: 13px; min-width: 38px; text-align: right; }
+    .zoom-bar { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 8px 14px; max-width: 520px; margin: 0 auto; color: #1a2744; font-weight: 700; font-size: 13px; }
+    .zoom-bar input[type="range"] { flex: 1; accent-color: #2563eb; }
+    .zoom-val { color: #2563eb; font-weight: 800; font-size: 13px; min-width: 38px; text-align: right; }
 
     .controls { display: flex; gap: 8px; padding: 6px 12px; max-width: 520px; margin: 0 auto; }
-    .snap-main { flex: 2; padding: 14px 10px; font-size: 15px; border-radius: 10px; background: #16a34a; }
+    .snap-main { flex: 2; padding: 14px 10px; font-size: 15px; border-radius: 10px; background: #2563eb; box-shadow: 0 3px 10px rgba(37, 99, 235, 0.25); }
+    .snap-main:hover { background: #0ea5e9; }
     .snap-sub { flex: 1; padding: 14px 8px; font-size: 13px; border-radius: 10px; }
-    .status { text-align: center; color: #ffd700; font-weight: 700; font-size: 13px; padding: 6px 12px; min-height: 28px; }
+    .status { text-align: center; color: #2563eb; font-weight: 700; font-size: 13px; padding: 6px 12px; min-height: 28px; }
 
-    .summary-bar { display: flex; justify-content: space-between; align-items: center; background: #202020; margin: 6px 12px; padding: 10px 12px; border-radius: 8px; border: 1px solid #333; flex-wrap: wrap; gap: 8px; }
-    .total-val { color: #4ade80; font-weight: 800; font-size: 14px; }
+    .summary-bar { display: flex; justify-content: space-between; align-items: center; background: #e0f2fe; margin: 8px auto; max-width: 520px; width: calc(100% - 24px); padding: 10px 12px; border-radius: 10px; border: 1.5px solid #bae6fd; flex-wrap: wrap; gap: 8px; }
+    .total-val { color: #1a2744; font-weight: 800; font-size: 14px; }
     .export-btns { display: flex; gap: 6px; flex-wrap: wrap; }
 
-    .history { padding: 4px 12px; display: flex; flex-direction: column; gap: 8px; }
-    .scan-card { background: #222; border: 1px solid #333; border-radius: 10px; padding: 10px; display: flex; gap: 10px; align-items: center; }
+    .history { padding: 4px 12px; max-width: 520px; margin: 0 auto; display: flex; flex-direction: column; gap: 8px; }
+    .scan-card { background: #ffffff; border: 1.5px solid #bae6fd; border-radius: 10px; padding: 10px; display: flex; gap: 10px; align-items: center; box-shadow: 0 2px 6px rgba(26, 39, 68, 0.04); }
     .scan-thumbs { display: flex; gap: 4px; flex-shrink: 0; }
-    .scan-thumbs img { width: 46px; height: 62px; object-fit: cover; border-radius: 4px; border: 1px solid #444; }
+    .scan-thumbs img { width: 46px; height: 62px; object-fit: cover; border-radius: 6px; border: 1px solid #bae6fd; }
     .scan-info { flex: 1; min-width: 0; }
-    .scan-title { font-weight: 800; font-size: 14px; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .scan-meta { font-size: 12px; color: #9ca3af; margin-top: 2px; }
+    .scan-title { font-weight: 800; font-size: 14px; color: #0a0a0a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .scan-meta { font-size: 12px; color: #475569; margin-top: 2px; }
     .scan-bottom { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; }
-    .scan-price { color: #4ade80; font-weight: 800; font-size: 13px; }
-    .disclaimer { text-align: center; color: #777; font-size: 11px; padding: 12px; }
+    .scan-price { color: #2563eb; font-weight: 800; font-size: 13px; }
+    .disclaimer { text-align: center; color: #64748b; font-size: 11px; padding: 16px 12px; max-width: 520px; margin: 0 auto; }
   </style>
 </head>
-<script>
-  const SUPABASE_URL = "https://gfmamwrdqvskucnrmzzi.supabase.com";
-  const SUPABASE_ANON_KEY = "sb_publishable_qGqHGl3lpR0QdwAkCmUWxQ_iZRkt5u1";
-  const STRIPE_PAYMENT_LINK = "pk_live_51Uhu0eGqRih481gUSVlgiXz0oe0QQOwKrv2AewxGEu1W6uwJWOAOpCZ70Zr5sJObYtJfAYJcArCqmA8HyoipwDRZ00CbtR2npu";
-  const FREE_SCAN_LIMIT = 15;
-
-  const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-  let currentUser = null;
-  let userProfile = null;
-
-  // 1. Check active session on page load
-  async function initAuth() {
-    const { data: { session } } = await sb.auth.getSession();
-    if (session?.user) {
-      currentUser = session.user;
-      await loadOrCreateProfile(currentUser);
-    }
-    updateSubscriptionUI();
-  }
-
-  // 2. Load or initialize user's scan quota & Pro flag
-  async function loadOrCreateProfile(user) {
-    let { data } = await sb.from("profiles").select("*").eq("id", user.id).single();
-    if (!data) {
-      const { data: created } = await sb.from("profiles")
-        .insert({ id: user.id, email: user.email, is_pro: false, scans_this_month: 0 })
-        .select().single();
-      data = created;
-    }
-    userProfile = data;
-  }
-
-  // 3. Call this right before running your Gemini AI scan!
-  async function canUserScan() {
-    if (!currentUser) {
-      openAuthModal();
-      return false;
-    }
-    if (userProfile?.is_pro) return true;
-
-    if ((userProfile?.scans_this_month || 0) >= FREE_SCAN_LIMIT) {
-      openUpgradeModal();
-      return false;
-    }
-
-    // Increment scan counter in Supabase
-    const nextCount = (userProfile?.scans_this_month || 0) + 1;
-    await sb.from("profiles").update({ scans_this_month: nextCount }).eq("id", currentUser.id);
-    userProfile.scans_this_month = nextCount;
-    updateSubscriptionUI();
-    return true;
-  }
-
-  // 4. Send user to Stripe Checkout pre-filled with their account email & ID
-  function redirectToStripeCheckout() {
-    if (!currentUser) return openAuthModal();
-    const checkoutUrl = `${STRIPE_PAYMENT_LINK}?client_reference_id=${currentUser.id}&prefilled_email=${encodeURIComponent(currentUser.email)}`;
-    window.open(checkoutUrl, "_blank");
-  }
-
-  // Placeholder UI hooks (connect to your Tailwind modals/badges)
-  function updateSubscriptionUI() {
-    const badge = document.getElementById("plan-badge");
-    if (!badge) return;
-    if (!currentUser) {
-      badge.textContent = "Sign In";
-    } else if (userProfile?.is_pro) {
-      badge.textContent = "PRO // UNLIMITED";
-    } else {
-      badge.textContent = `FREE (${userProfile?.scans_this_month || 0}/${FREE_SCAN_LIMIT} scans)`;
-    }
-  }
-
-  function openAuthModal() { alert("Sign in modal goes here!"); }
-  function openUpgradeModal() {
-    if (confirm("You've used all 15 free scans this month! Upgrade to BenchScan Pro for unlimited scans?")) {
-      redirectToStripeCheckout();
-    }
-  }
-
-  initAuth();
-</script>
 <body>
   <header>
     <div class="top-row">
       <div class="brand">BenchScan Pro Mobile</div>
-      <span id="storefrontBadge" style="display:none; color:#4ade80; font-size:12px; font-weight:700;">● Storefront Edition</span>
+      <div style="display:flex; align-items:center; gap:8px;">
+        <span id="storefrontBadge" style="display:none; color:#38bdf8; font-size:12px; font-weight:700;">● Storefront Edition</span>
+        <button id="plan-badge" type="button" onclick="openAuthModal()"
+          style="background:#2563eb; color:#ffffff; border:1px solid #38bdf8; border-radius:999px; padding:5px 12px; font-size:12px; font-weight:700; cursor:pointer;">
+          Sign In
+        </button>
+      </div>
     </div>
     <div class="key-bar" id="keyBar">
       <input type="password" id="apiKeyInput" placeholder="Paste Gemini API Key..." />
@@ -223,7 +153,7 @@
     </div>
   </header>
 
-  <div class="modes" style="grid-template-columns: repeat(5, 1fr);">
+  <div class="modes">
     <button class="mode-btn active" data-mode="Cards" onclick="setMode('Cards')">Cards</button>
     <button class="mode-btn" data-mode="Coins" onclick="setMode('Coins')">Coins</button>
     <button class="mode-btn" data-mode="Comics" onclick="setMode('Comics')">Comics</button>
@@ -239,7 +169,7 @@
   </div>
 
   <div class="zoom-bar">
-    <span style="font-size:12px; font-weight:700; color:#ccc;">Zoom</span>
+    <span style="font-size:12px; font-weight:700; color:#1a2744;">Zoom</span>
     <input type="range" id="zoomSlider" min="1.0" max="4.0" step="0.1" value="1.0" oninput="onZoomInput(this.value)" />
     <span id="zoomVal" class="zoom-val">1.0x</span>
     <button class="btn btn-dark" onclick="onZoomInput(1.0)">1.0x</button>
@@ -251,7 +181,7 @@
     <button class="btn btn-red snap-sub" onclick="resetItem()">Reset</button>
   </div>
 
-  <div id="status" class="status">Card Mode Ready! Align FRONT inside green box.</div>
+  <div id="status" class="status">Card Mode Ready! Align FRONT inside blue frame.</div>
 
   <div class="summary-bar">
     <div id="sessionTotal" class="total-val">Session Est. Total: $0.00</div>
@@ -265,9 +195,209 @@
   <div id="historyList" class="history"></div>
   <div class="disclaimer">Disclaimer: Grades and dollar values are AI estimates for reference only, not professional appraisals.</div>
   <canvas id="captureCanvas" style="display:none;"></canvas>
+
+  <div id="auth-modal" style="display:none; position:fixed; inset:0; z-index:50; background:rgba(26,39,68,0.75); backdrop-filter:blur(4px); align-items:center; justify-content:center; padding:16px;">
+    <div style="width:100%; max-width:400px; border-radius:16px; background:#f8fafc; border:2px solid #bae6fd; padding:24px; color:#0a0a0a; box-shadow:0 20px 40px rgba(0,0,0,0.25);">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+        <span style="font-family:monospace; font-size:11px; font-weight:800; letter-spacing:1px; padding:4px 10px; border-radius:999px; background:#e0f2fe; color:#2563eb;">
+          BENCHSCAN PRO VAULT
+        </span>
+        <button type="button" onclick="closeAuthModal()" style="background:none; border:none; font-size:22px; color:#64748b; cursor:pointer;">&times;</button>
+      </div>
+
+      <h2 id="auth-title" style="font-size:20px; font-weight:800; color:#1a2744; margin-bottom:4px;">Sign in to Your Vault</h2>
+      <p id="auth-subtitle" style="font-size:13px; color:#475569; margin-bottom:16px;">Sync your cards & coins across devices. Includes 15 free AI scans/month.</p>
+
+      <form id="auth-form" onsubmit="handleEmailAuth(event)" style="display:flex; flex-direction:column; gap:10px;">
+        <input id="auth-email" type="email" required placeholder="collector@example.com"
+          style="width:100%; border-radius:8px; background:#ffffff; border:1.5px solid #bae6fd; padding:10px 12px; font-size:14px; color:#0a0a0a;" />
+        <input id="auth-password" type="password" required minlength="6" placeholder="Password (6+ characters)"
+          style="width:100%; border-radius:8px; background:#ffffff; border:1.5px solid #bae6fd; padding:10px 12px; font-size:14px; color:#0a0a0a;" />
+
+        <p id="auth-error" style="display:none; font-size:12px; color:#dc2626; font-weight:600;"></p>
+
+        <button type="submit" id="auth-submit-btn"
+          style="width:100%; border-radius:8px; background:#2563eb; border:none; padding:11px; font-size:14px; font-weight:700; color:#ffffff; cursor:pointer;">
+          Continue to Scanner
+        </button>
+      </form>
+
+      <div id="account-panel" style="display:none; flex-direction:column; gap:10px;">
+        <div style="background:#e0f2fe; border:1px solid #bae6fd; border-radius:10px; padding:12px; font-size:13px; color:#1a2744;">
+          <div><strong>Account:</strong> <span id="account-email"></span></div>
+          <div style="margin-top:4px;"><strong>Plan Status:</strong> <span id="account-plan"></span></div>
+        </div>
+        <button type="button" id="upgrade-now-btn" onclick="redirectToStripeCheckout()"
+          style="width:100%; border-radius:8px; background:#2563eb; border:none; padding:11px; font-size:14px; font-weight:700; color:#ffffff; cursor:pointer;">
+          Upgrade to BenchScan Pro (Unlimited Scans) ↗
+        </button>
+      </div>
+
+      <div style="margin-top:14px; display:flex; justify-content:space-between; align-items:center; font-size:12px;">
+        <button type="button" onclick="toggleAuthMode()" id="auth-toggle-btn" style="background:none; border:none; color:#2563eb; font-weight:700; cursor:pointer;">
+          Need an account? Sign up free
+        </button>
+        <button type="button" onclick="signOutUser()" id="signout-btn" style="display:none; background:none; border:none; color:#dc2626; font-weight:700; cursor:pointer;">
+          Sign Out
+        </button>
+      </div>
+    </div>
+  </div>
+
   <script>
-    // Paste your key ONLY for private storefront tablets; keep "" for public/BYOK builds.
-    const STOREFRONT_API_KEY = "AQ.Ab8RN6Lv5UxX_ECcaFSCfgk1CrVcXNVuv9xSScp_0L2fh7-xbw";
+    // Supabase & Subscription Setup
+    const SUPABASE_URL = "https://supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_qGqHGl3lpR0QdwAkCmUWxQ_iZRkt5u1";
+    const STRIPE_PAYMENT_LINK = "pk_live_51Uhu0eGqRih481gUSVlgiXz0oe0QQOwKrv2AewxGEu1W6uwJWOAOpCZ70Zr5sJObYtJfAYJcArCqmA8HyoipwDRZ00CbtR2npu";
+    const FREE_SCAN_LIMIT = 15;
+
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    let currentUser = null;
+    let userProfile = null;
+    let isSignUpMode = false;
+
+    function openAuthModal() {
+      updateSubscriptionUI();
+      document.getElementById("auth-modal").style.display = "flex";
+    }
+
+    function closeAuthModal() {
+      document.getElementById("auth-modal").style.display = "none";
+    }
+
+    function toggleAuthMode() {
+      isSignUpMode = !isSignUpMode;
+      document.getElementById("auth-title").textContent = isSignUpMode ? "Create Free Collector Account" : "Sign in to Your Vault";
+      document.getElementById("auth-submit-btn").textContent = isSignUpMode ? "Create Free Account" : "Continue to Scanner";
+      document.getElementById("auth-toggle-btn").textContent = isSignUpMode ? "Already have an account? Sign in" : "Need an account? Sign up free";
+      document.getElementById("auth-error").style.display = "none";
+    }
+
+    async function handleEmailAuth(e) {
+      e.preventDefault();
+      const email = document.getElementById("auth-email").value.trim();
+      const password = document.getElementById("auth-password").value;
+      const errBox = document.getElementById("auth-error");
+      const submitBtn = document.getElementById("auth-submit-btn");
+      errBox.style.display = "none";
+      submitBtn.disabled = true;
+
+      try {
+        const { data, error } = isSignUpMode
+          ? await sb.auth.signUp({ email, password })
+          : await sb.auth.signInWithPassword({ email, password });
+
+        if (error) {
+          errBox.textContent = error.message;
+          errBox.style.display = "block";
+          return;
+        }
+
+        if (data && data.user) {
+          currentUser = data.user;
+          await loadOrCreateProfile(currentUser);
+          updateSubscriptionUI();
+          closeAuthModal();
+        }
+      } catch (err) {
+        errBox.textContent = err.message || "Authentication error.";
+        errBox.style.display = "block";
+      } finally {
+        submitBtn.disabled = false;
+      }
+    }
+
+    async function signOutUser() {
+      await sb.auth.signOut();
+      currentUser = null;
+      userProfile = null;
+      updateSubscriptionUI();
+      closeAuthModal();
+    }
+
+    async function loadOrCreateProfile(user) {
+      try {
+        let { data } = await sb.from("profiles").select("*").eq("id", user.id).single();
+        if (!data) {
+          const { data: created } = await sb.from("profiles")
+            .insert({ id: user.id, email: user.email, is_pro: false, scans_this_month: 0 })
+            .select().single();
+          data = created;
+        }
+        userProfile = data || { id: user.id, email: user.email, is_pro: false, scans_this_month: 0 };
+      } catch (err) {
+        userProfile = { id: user.id, email: user.email, is_pro: false, scans_this_month: 0 };
+      }
+    }
+
+    function redirectToStripeCheckout() {
+      if (!currentUser) return openAuthModal();
+      if (STRIPE_PAYMENT_LINK.indexOf("https://stripe.com") !== 0) {
+        alert("Stripe Payment Link is not configured yet.");
+        return;
+      }
+      const checkoutUrl = STRIPE_PAYMENT_LINK + "?client_reference_id=" + encodeURIComponent(currentUser.id) + "&prefilled_email=" + encodeURIComponent(currentUser.email);
+      window.open(checkoutUrl, "_blank");
+    }
+
+    async function canUserScan() {
+      if (!currentUser) {
+        openAuthModal();
+        return false;
+      }
+      if (userProfile && userProfile.is_pro) return true;
+
+      if (((userProfile && userProfile.scans_this_month) || 0) >= FREE_SCAN_LIMIT) {
+        if (confirm("You've used all 15 free scans this month! Upgrade to BenchScan Pro for unlimited scans?")) {
+          redirectToStripeCheckout();
+        }
+        return false;
+      }
+
+      const nextCount = ((userProfile && userProfile.scans_this_month) || 0) + 1;
+      await sb.from("profiles").update({ scans_this_month: nextCount }).eq("id", currentUser.id);
+      userProfile.scans_this_month = nextCount;
+      updateSubscriptionUI();
+      return true;
+    }
+
+    function updateSubscriptionUI() {
+      const badge = document.getElementById("plan-badge");
+      const signoutBtn = document.getElementById("signout-btn");
+      const toggleBtn = document.getElementById("auth-toggle-btn");
+      const authForm = document.getElementById("auth-form");
+      const accountPanel = document.getElementById("account-panel");
+      const authTitle = document.getElementById("auth-title");
+
+      if (signoutBtn) signoutBtn.style.display = currentUser ? "inline-block" : "none";
+      if (toggleBtn) toggleBtn.style.display = currentUser ? "none" : "inline-block";
+      if (authForm) authForm.style.display = currentUser ? "none" : "flex";
+      if (accountPanel) accountPanel.style.display = currentUser ? "flex" : "none";
+
+      if (currentUser) {
+        if (authTitle) authTitle.textContent = "Your Collector Vault";
+        document.getElementById("account-email").textContent = currentUser.email || "";
+        document.getElementById("account-plan").textContent = (userProfile && userProfile.is_pro)
+          ? "PRO // Unlimited Scans"
+          : "FREE (" + ((userProfile && userProfile.scans_this_month) || 0) + "/" + FREE_SCAN_LIMIT + " scans used)";
+        const upgradeBtn = document.getElementById("upgrade-now-btn");
+        if (upgradeBtn) upgradeBtn.style.display = (userProfile && userProfile.is_pro) ? "none" : "block";
+      } else {
+        if (authTitle) authTitle.textContent = isSignUpMode ? "Create Free Collector Account" : "Sign in to Your Vault";
+      }
+
+      if (!badge) return;
+      if (!currentUser) {
+        badge.textContent = "Sign In";
+      } else if (userProfile && userProfile.is_pro) {
+        badge.textContent = "PRO // UNLIMITED";
+      } else {
+        badge.textContent = "FREE (" + ((userProfile && userProfile.scans_this_month) || 0) + "/" + FREE_SCAN_LIMIT + ")";
+      }
+    }
+
+    // Keep "" for public GitHub Pages builds so your personal API key isn't exposed.
+    const STOREFRONT_API_KEY = "";
     const DEFAULT_ZOOMS = { Cards: 1.0, Coins: 2.2, Comics: 1.0, Stamps: 2.0, Anything: 1.0 };
     let zoomPrefs = JSON.parse(localStorage.getItem("benchscan_zooms") || "null") || Object.assign({}, DEFAULT_ZOOMS);
     let currentMode = "Cards";
@@ -282,12 +412,35 @@
     const frontOnlyBtn = document.getElementById("frontOnlyBtn");
     const statusEl = document.getElementById("status");
 
-    function openApiPortal() {
-  const portalUrl = ["https:", "", "aistudio.google.com", "apikey"].join("/");
-  window.open(portalUrl, "_blank");
-}
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
 
-    function initApp() {
+    function openApiPortal() {
+      window.open("https://google.com", "_blank");
+    }
+
+    async function initApp() {
+      try {
+        const { data: { session } } = await sb.auth.getSession();
+        if (session && session.user) {
+          currentUser = session.user;
+          await loadOrCreateProfile(currentUser);
+        }
+      } catch (err) {
+        console.warn("Auth init warning:", err);
+      }
+      updateSubscriptionUI();
+
+      if (!currentUser && new URLSearchParams(window.location.search).get("auth") === "1") {
+        openAuthModal();
+      }
+
       if (STOREFRONT_API_KEY.trim()) {
         document.getElementById("keyBar").style.display = "none";
         document.getElementById("storefrontBadge").style.display = "inline";
@@ -326,7 +479,7 @@
       const val = Math.max(1.0, Math.min(4.0, parseFloat(z) || 1.0));
       document.getElementById("zoomSlider").value = val.toFixed(1);
       document.getElementById("zoomVal").textContent = val.toFixed(1) + "x";
-      video.style.transform = `scale(${val})`;
+      video.style.transform = "scale(" + val + ")";
     }
 
     function onZoomInput(val) {
@@ -339,13 +492,14 @@
     function setMode(mode) {
       if (isProcessing) return;
       currentMode = mode;
-      document.querySelectorAll(".mode-btn").forEach(b => b.classList.toggle("active", b.dataset.mode === mode));
-      document.getElementById("guideBox").className = "guide-box guide-" + mode;
-      applyZoomUI(zoomPrefs[mode] || 1.0);
-      resetItem();
-    }
-
-    function captureCroppedDataUrl() {
+      document.querySelectorAll(".mode-btn").forEach(function(b) {
+        b.classList.toggle("active", b.dataset.mode === mode);
+      });
+document.getElementById("guideBox").className = "guide-box guide-" + mode;
+applyZoomUI(zoomPrefs[mode] || 1.0);
+resetItem();
+}
+function captureCroppedDataUrl() {
       const vw = video.videoWidth || 1280;
       const vh = video.videoHeight || 720;
       const zoom = parseFloat(document.getElementById("zoomSlider").value) || 1.0;
@@ -359,7 +513,7 @@
       if (currentMode === "Coins") { wRatio = 0.58 * (vh / vw); hRatio = 0.58; }
       else if (currentMode === "Comics") { wRatio = 0.58; hRatio = 0.88; }
       else if (currentMode === "Stamps") { wRatio = 0.54 * (vh / vw); hRatio = 0.54; }
-	  else if (currentMode === "Anything") { wRatio = 0.78; hRatio = 0.76; }
+      else if (currentMode === "Anything") { wRatio = 0.78; hRatio = 0.76; }
 
       const cw = zw * wRatio;
       const ch = zh * hRatio;
@@ -385,25 +539,25 @@
         sideIdx = 1;
         if (currentMode === "Cards") {
           snapBtn.textContent = "SNAP BACK";
-          snapBtn.style.background = "#0078d7";
+          snapBtn.style.background = "#0ea5e9";
           statusEl.textContent = "Front captured! Flip card to BACK and tap SNAP BACK.";
         } else if (currentMode === "Coins") {
           snapBtn.textContent = "SNAP REVERSE";
-          snapBtn.style.background = "#d97706";
+          snapBtn.style.background = "#0ea5e9";
           statusEl.textContent = "Obverse captured! Flip coin to REVERSE and tap SNAP.";
         } else if (currentMode === "Comics") {
           snapBtn.textContent = "SNAP BACK COVER";
-          snapBtn.style.background = "#7c3aed";
+          snapBtn.style.background = "#0ea5e9";
           statusEl.textContent = "Front cover captured! Flip comic to BACK COVER and tap SNAP.";
         } else if (currentMode === "Stamps") {
           snapBtn.textContent = "SNAP BACK (Optional)";
-          snapBtn.style.background = "#0d9488";
+          snapBtn.style.background = "#0ea5e9";
           frontOnlyBtn.textContent = "Analyze Front";
           frontOnlyBtn.style.display = "inline-block";
           statusEl.textContent = "Stamp Front captured! Snap Back OR tap 'Analyze Front'.";
         } else {
           snapBtn.textContent = "SNAP ANGLE 2 (Optional)";
-          snapBtn.style.background = "#e11d48";
+          snapBtn.style.background = "#0ea5e9";
           frontOnlyBtn.textContent = "Identify Now";
           frontOnlyBtn.style.display = "inline-block";
           statusEl.textContent = "Photo 1 captured! Snap Back/Label OR tap 'Identify Now'.";
@@ -423,7 +577,7 @@
       sideIdx = 0;
       capturedBlobs = [];
       frontOnlyBtn.style.display = "none";
-      snapBtn.style.background = "#16a34a";
+      snapBtn.style.background = "#2563eb";
 
       const btnMap = {
         Cards: "SNAP FRONT",
@@ -433,35 +587,30 @@
         Anything: "IDENTIFY OBJECT"
       };
       const statusMap = {
-        Cards: "Card Mode Ready! Align FRONT inside green box.",
+        Cards: "Card Mode Ready! Align FRONT inside blue frame.",
         Coins: "Coin Mode Ready! Center OBVERSE inside circle guide.",
-        Comics: "Comic Mode Ready! Align FRONT COVER inside purple box.",
+        Comics: "Comic Mode Ready! Align FRONT COVER inside frame.",
         Stamps: "Stamp Mode Ready! Align STAMP FRONT inside guide box.",
         Anything: "Lens Mode Ready! Frame any item, tag, or collectible."
       };
       snapBtn.textContent = btnMap[currentMode];
       statusEl.textContent = statusMap[currentMode];
     }
-	function getPromptForMode(mode) {
+
+    function getPromptForMode(mode) {
       if (mode === "Cards") {
-        return `Analyze this sports card (front and back). Return ONLY valid JSON with keys:
-        {"mode":"Cards","sport":"Baseball|Football|Hockey|Basketball|Soccer|Other","year":"","manufacturer":"","set_name":"","card_number":"","player_name":"","team":"","parallel_or_insert":"","is_rookie":"Yes|No","estimated_condition":"","condition_notes":"","estimated_value":"$X - $Y"}`;
+        return 'Analyze this sports card (front and back). Return ONLY valid JSON with keys: {"mode":"Cards","sport":"Baseball|Football|Hockey|Basketball|Soccer|Other","year":"","manufacturer":"","set_name":"","card_number":"","player_name":"","team":"","parallel_or_insert":"","is_rookie":"Yes|No","estimated_condition":"","condition_notes":"","estimated_value":"$X - $Y"}';
       }
       if (mode === "Coins") {
-        return `Analyze this coin (obverse and reverse). Return ONLY valid JSON with keys:
-        {"mode":"Coins","country":"","year":"","mint_mark":"","denomination":"","coin_type":"","composition":"","estimated_grade":"","condition_notes":"","estimated_value":"$X - $Y"}`;
+        return 'Analyze this coin (obverse and reverse). Return ONLY valid JSON with keys: {"mode":"Coins","country":"","year":"","mint_mark":"","denomination":"","coin_type":"","composition":"","estimated_grade":"","condition_notes":"","estimated_value":"$X - $Y"}';
       }
       if (mode === "Comics") {
-        return `Analyze this comic book (front and back cover). Return ONLY valid JSON with keys:
-        {"mode":"Comics","publisher":"","series_title":"","issue_number":"","cover_year":"","key_issue_notes":"","estimated_grade":"","condition_notes":"","estimated_value":"$X - $Y"}`;
+        return 'Analyze this comic book (front and back cover). Return ONLY valid JSON with keys: {"mode":"Comics","publisher":"","series_title":"","issue_number":"","cover_year":"","key_issue_notes":"","estimated_grade":"","condition_notes":"","estimated_value":"$X - $Y"}';
       }
-	   if (mode === "Anything") {
-        return `Act as an expert appraiser and visual identification engine (like Google Lens). Identify the exact object, brand, maker, model number, era/year, category, and notable features shown in the photo(s). Return ONLY valid JSON with keys:
-        {"mode":"Anything","category":"","brand_maker":"","item_name":"","model_or_era":"","estimated_condition":"","condition_notes":"","ebay_search_terms":"","estimated_value":"$X - $Y"}`;
+      if (mode === "Anything") {
+        return 'Act as an expert appraiser and visual identification engine (like Google Lens). Identify the exact object, brand, maker, model number, era/year, category, and notable features shown in the photo(s). Return ONLY valid JSON with keys: {"mode":"Anything","category":"","brand_maker":"","item_name":"","model_or_era":"","estimated_condition":"","condition_notes":"","ebay_search_terms":"","estimated_value":"$X - $Y"}';
       }
-      return `Analyze this postage stamp. Return ONLY valid JSON with keys:
-      {"mode":"Stamps","country":"","year":"","denomination":"","subject_series":"","catalog_number":"","perforation_color":"","estimated_condition":"","condition_notes":"","estimated_value":"$X - $Y"}`;
-	  
+      return 'Analyze this postage stamp. Return ONLY valid JSON with keys: {"mode":"Stamps","country":"","year":"","denomination":"","subject_series":"","catalog_number":"","perforation_color":"","estimated_condition":"","condition_notes":"","estimated_value":"$X - $Y"}';
     }
 
     async function runGeminiAnalysis() {
@@ -471,121 +620,81 @@
         return;
       }
 
+      if (!(await canUserScan())) return;
+
       isProcessing = true;
       frontOnlyBtn.style.display = "none";
       snapBtn.disabled = true;
-      snapBtn.textContent = "Reading with AI...";
-      statusEl.textContent = `Analyzing ${currentMode} with Gemini AI...`;
+      snapBtn.textContent = "Reading...";
+      statusEl.textContent = "Analyzing item with BenchScan AI...";
 
-      const parts = capturedBlobs.map(url => ({
-        inline_data: { mime_type: "image/jpeg", data: url.split(",").at(1) }
-      }));
-      parts.push({ text: getPromptForMode(currentMode) });
+      try {
+        const parts = [{ text: getPromptForMode(currentMode) }];
+        capturedBlobs.forEach(function(dataUrl) {
+          parts.push({ inline_data: { mime_type: "image/jpeg", data: dataUrl.split(",")[1] } });
+        });
 
-      const models = [
-        "gemini-3.8-flash",
-        "gemini-4-hydrogen",
-        "gemini-3.1-flash-lite",
-        "gemini-3.5-flash-lite"
-      ];
-      let parsed = null;
-      let lastError = "AI busy or invalid API key.";
+        const endpoint = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=" + encodeURIComponent(apiKey);
+        const res = await fetch(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ contents: [{ parts: parts }] })
+        });
+        const json = await res.json();
+        if (!res.ok) throw new Error((json.error && json.error.message) || "Gemini API error");
 
-      for (const m of models) {
-        for (let attempt = 0; attempt < 2; attempt++) {
-          try {
-            const host = ["generativelanguage", "googleapis", "com"].join(".");
-            const endpoint = "https://" + [host, "v1beta", "models", `${m}:generateContent?key=${encodeURIComponent(apiKey)}`].join("/");
-            const res = await fetch(endpoint, {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                contents: [{ parts: parts }],
-                generationConfig: { responseMimeType: "application/json", temperature: 0.1 }
-              })
-            });
-            if (!res.ok) {
-              const errBody = await res.json().catch(() => ({}));
-              lastError = (errBody.error && errBody.error.message) || `API Error ${res.status}`;
-              if (res.status === 503 && attempt === 0) {
-                statusEl.textContent = "Server busy, retrying automatically...";
-                await new Promise(r => setTimeout(r, 1500));
-                continue;
-              }
-              break;
-            }
-            const json = await res.json();
-            const firstCand = json.candidates ? json.candidates.at(0) : null;
-            const firstPart = firstCand && firstCand.content && firstCand.content.parts ? firstCand.content.parts.at(0) : null;
-            const rawText = firstPart && firstPart.text ? firstPart.text : "{}";
-            parsed = JSON.parse(rawText);
-            break;
-          } catch (e) {
-            lastError = e.message || lastError;
-          }
+        const rawText = (json.candidates && json.candidates[0] && json.candidates[0].content && json.candidates[0].content.parts && json.candidates[0].content.parts[0] && json.candidates[0].content.parts[0].text) || "{}";
+        const cleaned = rawText.replace(/```json|```/gi, "").trim();
+        const parsed = JSON.parse(cleaned);
+
+        scanHistory.unshift({
+          mode: currentMode,
+          data: parsed,
+          thumb1: capturedBlobs[0] || "",
+          thumb2: capturedBlobs[1] || "",
+          timestamp: Date.now()
+        });
+        try {
+          localStorage.setItem("benchscan_history", JSON.stringify(scanHistory));
+        } catch (storageErr) {
+          console.warn("Local storage full:", storageErr);
         }
-        if (parsed) break;
-      }
-
-      isProcessing = false;
-      snapBtn.disabled = false;
-
-      if (!parsed) {
+        renderHistory();
+      } catch (err) {
+        alert("Scan failed: " + err.message);
+      } finally {
+        isProcessing = false;
+        snapBtn.disabled = false;
         resetItem();
-        statusEl.textContent = "Scan failed: " + lastError;
-        return;
       }
-
-      const entry = {
-        id: Date.now(),
-        mode: currentMode,
-        thumb1: capturedBlobs.at(0) || "",
-        thumb2: capturedBlobs.at(1) || "",
-        data: parsed
-      };
-      scanHistory.unshift(entry);
-      if (scanHistory.length > 60) scanHistory.pop();
-      localStorage.setItem("benchscan_history", JSON.stringify(scanHistory));
-
-      renderHistory();
-      resetItem();
-      statusEl.textContent = `Saved! ${buildTitle(entry)} (${parsed.estimated_value || ""})`;
     }
 
     function buildTitle(item) {
-      const d = item.data;
-      if (item.mode === "Cards") return `${d.year || ""} ${d.manufacturer || ""} ${d.set_name || ""} #${d.card_number || ""} ${d.player_name || ""}`.replace(/\s+/g, " ").trim();
-      if (item.mode === "Coins") return `${d.country || ""} ${d.year || ""}${d.mint_mark && d.mint_mark !== "None" ? "-" + d.mint_mark : ""} ${d.denomination || ""} ${d.coin_type || ""}`.replace(/\s+/g, " ").trim();
-      if (item.mode === "Comics") return `${d.publisher || ""} ${d.series_title || ""} #${d.issue_number || ""} (${d.cover_year || ""})`.replace(/\s+/g, " ").trim();
-      if (item.mode === "Stamps") return `${d.country || ""} ${d.year || ""} ${d.subject_series || ""} (${d.catalog_number || ""})`.replace(/\s+/g, " ").trim();
-      return `${d.brand_maker || ""} ${d.item_name || ""} ${d.model_or_era ? "(" + d.model_or_era + ")" : ""}`.replace(/\s+/g, " ").trim();
+      const d = item.data || {};
+      if (item.mode === "Cards") return [d.year, d.manufacturer, d.set_name, d.player_name, d.card_number ? ("#" + d.card_number) : ""].filter(Boolean).join(" ") || "Sports Card";
+      if (item.mode === "Coins") return [d.year, d.mint_mark, d.country, d.denomination, d.coin_type].filter(Boolean).join(" ") || "Coin";
+      if (item.mode === "Comics") return [d.publisher, d.series_title, d.issue_number ? ("#" + d.issue_number) : "", d.cover_year ? ("(" + d.cover_year + ")") : ""].filter(Boolean).join(" ") || "Comic Book";
+      if (item.mode === "Anything") return [d.brand_maker, d.item_name, d.model_or_era].filter(Boolean).join(" ") || "Collectible Item";
+      return [d.country, d.year, d.denomination, d.subject_series].filter(Boolean).join(" ") || "Stamp";
     }
 
     function buildEbayQuery(item) {
-      const d = item.data;
-      let raw = "";
-      if (item.mode === "Cards") raw = `${d.year || ""} ${d.manufacturer || ""} ${d.set_name || ""} ${String(d.card_number || "").replace(/^#/, "")} ${d.player_name || ""}`;
-      else if (item.mode === "Coins") raw = `${d.country || ""} ${d.year || ""} ${d.mint_mark === "None" ? "" : d.mint_mark || ""} ${d.denomination || ""} ${d.coin_type || ""}`;
-      else if (item.mode === "Comics") raw = `${d.publisher || ""} ${d.series_title || ""} ${String(d.issue_number || "").replace(/^#/, "")}`;
-      else if (item.mode === "Stamps") raw = `${d.country || ""} ${d.year || ""} ${d.catalog_number || ""} ${d.subject_series || ""} stamp`;
-      else raw = d.ebay_search_terms || `${d.brand_maker || ""} ${d.item_name || ""} ${d.model_or_era || ""}`;
-
-      return raw.replace(/\b(\w+(?:\s+\w+)?)\s+\1\b/gi, "$1").replace(/\s+/g, " ").trim();
+      if (item.mode === "Anything" && item.data && item.data.ebay_search_terms) return item.data.ebay_search_terms;
+      return buildTitle(item);
     }
 
     function openEbayComps(index) {
-      const item = scanHistory.at(index);
+      const item = scanHistory[index];
       if (!item) return;
       const q = buildEbayQuery(item);
-      const url = ["https:", "", "://ebay.com", "sch", "i.html?"].join("/") + `_nkw=${encodeURIComponent(q)}&LH_Sold=1&LH_Complete=1`;
-      window.open(url, "_blank");
+      window.open("https://www.ebay.com/sch/i.html?_nkw=" + encodeURIComponent(q) + "&LH_Sold=1&LH_Complete=1", "_blank");
     }
 
     function parseValueRange(str) {
       const matches = String(str || "").match(/\d+(?:,\d{3})*(?:\.\d+)?/g);
-      if (!matches) return Array(0, 0);
-      const nums = matches.map(n => parseFloat(n.replace(/,/g, "")));
-      return Array(Math.min.apply(null, nums), Math.max.apply(null, nums));
+      if (!matches || matches.length === 0) return;
+      const nums = matches.map(function(n) { return parseFloat(n.replace(/,/g, "")); });
+      return [Math.min.apply(null, nums), Math.max.apply(null, nums)];
     }
 
     function renderHistory() {
@@ -593,81 +702,77 @@
       list.innerHTML = "";
       let lowSum = 0, highSum = 0;
 
-      scanHistory.forEach((item, idx) => {
-        const range = parseValueRange(item.data.estimated_value);
-        lowSum += range.at(0);
-        highSum += range.at(1);
+      scanHistory.forEach(function(item, idx) {
+        const range = parseValueRange(item.data && item.data.estimated_value);
+        lowSum += range[0];
+        highSum += range[1];
 
-        const grade = item.data.estimated_condition || item.data.estimated_grade || "";
+        const grade = (item.data && (item.data.estimated_condition || item.data.estimated_grade)) || "";
         const card = document.createElement("div");
-        card.className = "scan-card";
-        card.innerHTML = `
-          <div class="scan-thumbs">
-            ${item.thumb1 ? `<img src="${item.thumb1}" alt="Front" />` : ""}
-            ${item.thumb2 ? `<img src="${item.thumb2}" alt="Back" />` : ""}
-          </div>
-          <div class="scan-info">
-            <div class="scan-title">${buildTitle(item)}</div>
-            <div class="scan-meta">[${item.mode}] ${grade} • ${item.data.condition_notes || ""}</div>
-            <div class="scan-bottom">
-              <span class="scan-price">${item.data.estimated_value || "N/A"}</span>
-              <button class="btn btn-amber" onclick="openEbayComps(${idx})">eBay Sold ↗</button>
-            </div>
-          </div>
-        `;
-        list.appendChild(card);
-      });
-
-      const totalEl = document.getElementById("sessionTotal");
-      totalEl.textContent = Math.abs(highSum - lowSum) < 0.01
-        ? `Session Est. Total: $${lowSum.toFixed(2)}`
-        : `Session Est. Total: $${lowSum.toFixed(2)} – $${highSum.toFixed(2)}`;
-    }
-
-    function clearHistory() {
-      if (!confirm("Clear all scanned items from this mobile session?")) return;
-      scanHistory = [];
-      localStorage.removeItem("benchscan_history");
-      renderHistory();
-    }
-
-    function exportCSV() {
-      if (!scanHistory.length) return alert("Scan at least one item first.");
-      const rows = [["Category", "Title", "Grade/Condition", "Notes", "Est. Value"]];
-      scanHistory.forEach(item => {
-        const d = item.data;
-        rows.push([
-          item.mode,
-          buildTitle(item),
-          d.estimated_condition || d.estimated_grade || "",
-          d.condition_notes || "",
-          d.estimated_value || ""
-        ]);
-      });
-      const csvContent = "\uFEFF" + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
-      downloadFile(csvContent, `BenchScan_Mobile_${Date.now()}.csv`, "text/csv;charset=utf-8;");
-    }
-
-    function exportPhotoSheet() {
-      if (!scanHistory.length) return alert("Scan at least one item first.");
-      let html = `<html><head><meta charset="utf-8"><style>table{border-collapse:collapse;width:100%;font-family:Arial}th,td{border:1px solid #999;padding:8px;text-align:left;vertical-align:middle}img{height:110px}</style></head><body><h2>BenchScan Pro Export</h2><table><tr><th>Front</th><th>Back</th><th>Category</th><th>Item Details</th><th>Grade</th><th>Notes</th><th>Est. Value</th></tr>`;
-      scanHistory.forEach(item => {
-        const d = item.data;
-        html += `<tr><td>${item.thumb1 ? `<img src="${item.thumb1}">` : ""}</td><td>${item.thumb2 ? `<img src="${item.thumb2}">` : ""}</td><td>${item.mode}</td><td>${buildTitle(item)}</td><td>${d.estimated_condition || d.estimated_grade || ""}</td><td>${d.condition_notes || ""}</td><td>${d.estimated_value || ""}</td></tr>`;
-      });
-      html += `</table></body></html>`;
-      downloadFile(html, `BenchScan_PhotoSheet_${Date.now()}.xls`, "application/vnd.ms-excel");
-    }
-
-    function downloadFile(content, filename, mime) {
-      const blob = new Blob([content], { type: mime });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = filename;
-      a.click();
-    }
-
-    initApp();
+		card.className = "scan-card";
+const thumb1Html = item.thumb1 ? '' : '';
+const thumb2Html = item.thumb2 ? '' : '';
+card.innerHTML =
+'' + thumb1Html + thumb2Html + '' +
+'' +
+'' + escapeHtml(buildTitle(item)) + '' +
+'[' + escapeHtml(item.mode) + '] ' + escapeHtml(grade) + ' • ' + escapeHtml((item.data && item.data.condition_notes) || "") + '' +
+'' +
+'' + escapeHtml((item.data && item.data.estimated_value) || "N/A") + '' +
+'eBay Sold ↗' +
+'' +
+'';
+list.appendChild(card);
+});
+const totalEl = document.getElementById("sessionTotal");
+totalEl.textContent = Math.abs(highSum - lowSum) < 0.01
+? "Session Est. Total: $" + lowSum.toFixed(2)
+: "Session Est. Total: $" + lowSum.toFixed(2) + " – $" + highSum.toFixed(2);
+}
+function clearHistory() {
+if (!confirm("Clear all scanned items from this mobile session?")) return;
+scanHistory = [];
+localStorage.removeItem("benchscan_history");
+renderHistory();
+}
+function exportCSV() {
+if (!scanHistory.length) return alert("Scan at least one item first.");
+const rows = [["Category", "Title", "Grade/Condition", "Notes", "Est. Value"]];
+scanHistory.forEach(function(item) {
+const d = item.data || {};
+rows.push([
+item.mode,
+buildTitle(item),
+d.estimated_condition || d.estimated_grade || "",
+d.condition_notes || "",
+d.estimated_value || ""
+]);
+});
+const csvContent = "\uFEFF" + rows.map(function(r) {
+return r.map(function(v) { return '"' + String(v).replace(/"/g, '""') + '"'; }).join(",");
+}).join("\n");
+downloadFile(csvContent, "BenchScan_Mobile_" + Date.now() + ".csv", "text/csv;charset=utf-8;");
+}
+function exportPhotoSheet() {
+if (!scanHistory.length) return alert("Scan at least one item first.");
+let html = 'table{border-collapse:collapse;width:100%;font-family:Arial}th,td{border:1px solid #999;padding:8px;text-align:left;vertical-align:middle}img{height:110px}BenchScan Pro ExportFrontBackCategoryItem DetailsGradeNotesEst. Value';
+scanHistory.forEach(function(item) {
+const d = item.data || {};
+const t1 = item.thumb1 ? '' : '';
+const t2 = item.thumb2 ? '' : '';
+html += '' + t1 + '' + t2 + '' + escapeHtml(item.mode) + '' + escapeHtml(buildTitle(item)) + '' + escapeHtml(d.estimated_condition || d.estimated_grade || "") + '' + escapeHtml(d.condition_notes || "") + '' + escapeHtml(d.estimated_value || "") + '';
+});
+html += '';
+downloadFile(html, "BenchScan_PhotoSheet_" + Date.now() + ".xls", "application/vnd.ms-excel");
+}
+function downloadFile(content, filename, mime) {
+const blob = new Blob([content], { type: mime });
+const a = document.createElement("a");
+a.href = URL.createObjectURL(blob);
+a.download = filename;
+a.click();
+}
+initApp();
   </script>
 </body>
 </html>
