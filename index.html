@@ -1,427 +1,675 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<!--  This is the mobile app code base -->
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="theme-color" content="#161618" />
-  <title>BenchScan Pro Go</title>
+  <meta name="theme-color" content="#1e1e1e" />
+  <script src="https://jsdelivr.net"></script>
+  <title>BenchScan Pro Mobile — Collectibles AI</title>
+  <link id="favicon" rel="icon" type="image/png" />
+<script>
+  (function () {
+    const c = document.createElement("canvas");
+    c.width = 64;
+    c.height = 64;
+    const ctx = c.getContext("2d");
+
+    // Cobalt Rounded Square Base
+    ctx.fillStyle = "#091534";
+    ctx.beginPath();
+    ctx.roundRect(2, 2, 60, 60, 14);
+    ctx.fill();
+    ctx.strokeStyle = "#2563eb";
+    ctx.lineWidth = 3;
+    ctx.stroke();
+
+    // Cyan HUD Corner Brackets
+    ctx.strokeStyle = "#38bdf8";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(11, 19); ctx.lineTo(11, 11); ctx.lineTo(19, 11);
+    ctx.moveTo(45, 11); ctx.lineTo(53, 11); ctx.lineTo(53, 19);
+    ctx.moveTo(11, 45); ctx.lineTo(11, 53); ctx.lineTo(19, 53);
+    ctx.moveTo(45, 53); ctx.lineTo(53, 53); ctx.lineTo(53, 45);
+    ctx.stroke();
+
+    // Graded Card Slab
+    ctx.save();
+    ctx.translate(26, 31);
+    ctx.rotate(-0.14);
+    ctx.fillStyle = "#0f2557";
+    ctx.strokeStyle = "#cbd5e1";
+    ctx.lineWidth = 2.5;
+    ctx.fillRect(-10, -15, 20, 30);
+    ctx.strokeRect(-10, -15, 20, 30);
+    ctx.fillStyle = "#2563eb";
+    ctx.fillRect(-8, -13, 16, 5);
+    ctx.restore();
+
+    // Silver Coin
+    ctx.fillStyle = "#091534";
+    ctx.strokeStyle = "#cbd5e1";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(41, 37, 10, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Cyan Laser Scan Line
+    ctx.strokeStyle = "#38bdf8";
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(9, 32);
+    ctx.lineTo(55, 32);
+    ctx.stroke();
+
+    document.getElementById("favicon").href = c.toDataURL("image/png");
+  })();
+</script>
   <style>
-    :root {
-      --bg: #161618;
-      --card-bg: #232326;
-      --border: #36363b;
-      --text: #f4f4f6;
-      --muted: #a1a1aa;
-      --blue: #0078d7;
-      --green: #28a745;
-      --gold: #d97706;
-      --purple: #7c3aed;
-      --teal: #0d9488;
-      --red: #dc3545;
-    }
-    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); padding: 14px; max-width: 560px; margin-inline: auto; }
-    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
-    h1 { font-size: 1.25rem; margin: 0; letter-spacing: 0.3px; }
-    h1 span { color: #ffd700; }
-    .badge { font-size: 0.72rem; background: #2b2b30; padding: 4px 8px; border-radius: 6px; color: var(--muted); }
-    .panel { background: var(--card-bg); border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 12px; }
-    .api-row { display: flex; gap: 8px; }
-    input[type="password"], input[type="text"] {
-      flex: 1; background: #141416; border: 1px solid var(--border); color: var(--text);
-      padding: 10px; border-radius: 8px; font-size: 0.9rem;
-    }
-    button {
-      border: none; border-radius: 8px; padding: 10px 12px; font-weight: 700; color: white;
-      cursor: pointer; font-size: 0.85rem; transition: opacity 0.15s;
-    }
-    button:active { opacity: 0.8; }
-    button:disabled { opacity: 0.45; cursor: not-allowed; }
-    .btn-blue { background: var(--blue); }
-    .btn-green { background: var(--green); width: 100%; padding: 14px; font-size: 1.02rem; }
-    .btn-gold { background: var(--gold); }
-    .btn-dark { background: #38383f; }
-    .mode-switch { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 12px; }
-    .mode-btn { padding: 10px 4px; background: #2c2c31; color: var(--muted); border: 2px solid transparent; font-size: 0.82rem; }
-    .mode-btn.active-Cards { background: #0f2942; color: #fff; border-color: var(--blue); }
-    .mode-btn.active-Coins { background: #3a2608; color: #ffd700; border-color: var(--gold); }
-    .mode-btn.active-Comics { background: #2b184a; color: #e9d5ff; border-color: var(--purple); }
-    .mode-btn.active-Stamps { background: #0d3330; color: #99f6e4; border-color: var(--teal); }
-    .photo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
-    .photo-slot {
-      background: #141416; border: 2px dashed var(--border); border-radius: 10px;
-      height: 155px; display: flex; flex-direction: column; align-items: center; justify-content: center;
-      overflow: hidden; position: relative; cursor: pointer; text-align: center; padding: 8px;
-    }
-    .photo-slot img { width: 100%; height: 100%; object-fit: cover; position: absolute; inset: 0; }
-    .photo-slot span { font-size: 0.84rem; font-weight: 600; color: var(--muted); z-index: 1; }
-    .photo-slot small { font-size: 0.7rem; color: #71717a; margin-top: 4px; z-index: 1; }
-    #status { text-align: center; font-weight: 700; color: #ffd700; font-size: 0.9rem; margin: 10px 0 4px; min-height: 20px; }
-    .history-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
-    .scan-card {
-      background: #18181b; border: 1px solid var(--border); border-radius: 10px;
-      padding: 10px; margin-bottom: 8px;
-    }
-    .scan-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
-    .scan-title { font-weight: 700; font-size: 0.94rem; margin-bottom: 3px; }
-    .scan-sub { font-size: 0.79rem; color: var(--muted); }
-    .scan-notes { font-size: 0.76rem; color: #d4d4d8; margin-top: 6px; padding-top: 6px; border-top: 1px solid #27272a; }
-    .scan-val { text-align: right; flex-shrink: 0; }
-    .val-price { font-weight: 800; color: #4ade80; font-size: 0.98rem; }
-    .val-grade { font-size: 0.76rem; color: #fbbf24; margin-bottom: 5px; }
-    .ebay-link {
-      display: inline-block; background: #27272a; color: #60a5fa; text-decoration: none;
-      font-size: 0.72rem; font-weight: 700; padding: 3px 7px; border-radius: 5px; border: 1px solid #3f3f46;
-    }
-    .disclaimer { font-size: 0.72rem; color: var(--muted); text-align: center; margin-top: 10px; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: #141414; color: #f3f4f6; padding-bottom: 36px; }
+    header { background: #222; padding: 10px 12px; border-bottom: 1px solid #333; position: sticky; top: 0; z-index: 20; }
+    .top-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .brand { font-weight: 800; color: #ffd700; font-size: 16px; letter-spacing: 0.3px; }
+    .key-bar { display: flex; gap: 6px; margin-top: 8px; align-items: center; }
+    .key-bar input { flex: 1; background: #111; border: 1px solid #444; color: #fff; padding: 7px 10px; border-radius: 6px; font-size: 13px; }
+    .btn { border: none; border-radius: 6px; padding: 7px 11px; font-weight: 700; font-size: 12px; cursor: pointer; color: #fff; }
+    .btn-blue { background: #0078d7; }
+    .btn-green { background: #15803d; }
+    .btn-amber { background: #d97706; }
+    .btn-purple { background: #7c3aed; }
+    .btn-teal { background: #0d9488; }
+    .btn-red { background: #dc2626; }
+    .btn-dark { background: #374151; }
+
+    .modes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; padding: 10px 12px 6px; }
+    .mode-btn { background: #262626; color: #d1d5db; border: 1px solid #3a3a3a; padding: 9px 4px; border-radius: 8px; font-weight: 700; font-size: 13px; cursor: pointer; }
+    .mode-btn.active[data-mode="Cards"] { background: #0078d7; color: #fff; border-color: #38bdf8; }
+    .mode-btn.active[data-mode="Coins"] { background: #d97706; color: #fff; border-color: #fbbf24; }
+    .mode-btn.active[data-mode="Comics"] { background: #7c3aed; color: #fff; border-color: #c084fc; }
+    .mode-btn.active[data-mode="Stamps"] { background: #0d9488; color: #fff; border-color: #5eead4; }
+
+    .cam-wrap { position: relative; width: calc(100% - 24px); max-width: 520px; aspect-ratio: 4 / 3; margin: 6px auto; background: #000; border-radius: 12px; overflow: hidden; border: 2px solid #333; }
+    video { width: 100%; height: 100%; object-fit: cover; transform-origin: center center; }
+    .guide-overlay { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; }
+    .guide-box { border: 2.5px solid #22c55e; box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.42); transition: all 0.2s ease; }
+    .guide-Cards { width: 52%; height: 82%; border-radius: 8px; border-color: #22c55e; }
+    .guide-Coins { width: 58%; aspect-ratio: 1 / 1; border-radius: 50%; border-color: #fbbf24; }
+    .guide-Comics { width: 58%; height: 88%; border-radius: 6px; border-color: #c084fc; }
+    .guide-Stamps { width: 54%; aspect-ratio: 1 / 1; border-radius: 6px; border-color: #2dd4bf; }
+	.guide-Anything { width: 78%; height: 76%; border-radius: 12px; border-color: #f43f5e; }
+    .mode-btn.active[data-mode="Anything"] { background: #e11d48; color: #fff; border-color: #fda4af; }
+
+    .zoom-bar { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 6px 14px; max-width: 520px; margin: 0 auto; }
+    .zoom-bar input[type="range"] { flex: 1; accent-color: #ffd700; }
+    .zoom-val { color: #ffd700; font-weight: 800; font-size: 13px; min-width: 38px; text-align: right; }
+
+    .controls { display: flex; gap: 8px; padding: 6px 12px; max-width: 520px; margin: 0 auto; }
+    .snap-main { flex: 2; padding: 14px 10px; font-size: 15px; border-radius: 10px; background: #16a34a; }
+    .snap-sub { flex: 1; padding: 14px 8px; font-size: 13px; border-radius: 10px; }
+    .status { text-align: center; color: #ffd700; font-weight: 700; font-size: 13px; padding: 6px 12px; min-height: 28px; }
+
+    .summary-bar { display: flex; justify-content: space-between; align-items: center; background: #202020; margin: 6px 12px; padding: 10px 12px; border-radius: 8px; border: 1px solid #333; flex-wrap: wrap; gap: 8px; }
+    .total-val { color: #4ade80; font-weight: 800; font-size: 14px; }
+    .export-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+
+    .history { padding: 4px 12px; display: flex; flex-direction: column; gap: 8px; }
+    .scan-card { background: #222; border: 1px solid #333; border-radius: 10px; padding: 10px; display: flex; gap: 10px; align-items: center; }
+    .scan-thumbs { display: flex; gap: 4px; flex-shrink: 0; }
+    .scan-thumbs img { width: 46px; height: 62px; object-fit: cover; border-radius: 4px; border: 1px solid #444; }
+    .scan-info { flex: 1; min-width: 0; }
+    .scan-title { font-weight: 800; font-size: 14px; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .scan-meta { font-size: 12px; color: #9ca3af; margin-top: 2px; }
+    .scan-bottom { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; }
+    .scan-price { color: #4ade80; font-weight: 800; font-size: 13px; }
+    .disclaimer { text-align: center; color: #777; font-size: 11px; padding: 12px; }
   </style>
 </head>
-<body>
+<script>
+  const SUPABASE_URL = "https://gfmamwrdqvskucnrmzzi.supabase.com";
+  const SUPABASE_ANON_KEY = "sb_publishable_qGqHGl3lpR0QdwAkCmUWxQ_iZRkt5u1";
+  const STRIPE_PAYMENT_LINK = "pk_live_51Uhu0eGqRih481gUSVlgiXz0oe0QQOwKrv2AewxGEu1W6uwJWOAOpCZ70Zr5sJObYtJfAYJcArCqmA8HyoipwDRZ00CbtR2npu";
+  const FREE_SCAN_LIMIT = 15;
 
-  <header>
-    <h1>BenchScan <span>Pro Go</span></h1>
-    <div class="badge">Cards • Coins • Comics • Stamps</div>
-  </header>
+  const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  let currentUser = null;
+  let userProfile = null;
 
-  <!-- API Key Setup -->
-  <div class="panel">
-    <div class="api-row">
-      <input type="password" id="apiKeyInput" placeholder="Paste Gemini API Key (BYOK)..." />
-      <button class="btn-blue" onclick="saveApiKey()">Save</button>
-    </div>
-  </div>
+  // 1. Check active session on page load
+  async function initAuth() {
+    const { data: { session } } = await sb.auth.getSession();
+    if (session?.user) {
+      currentUser = session.user;
+      await loadOrCreateProfile(currentUser);
+    }
+    updateSubscriptionUI();
+  }
 
-  <!-- 4-Category Mode Switcher -->
-  <div class="mode-switch">
-    <button id="btnModeCards" class="mode-btn active-Cards" onclick="setMode('Cards')">Cards</button>
-    <button id="btnModeCoins" class="mode-btn" onclick="setMode('Coins')">Coins</button>
-    <button id="btnModeComics" class="mode-btn" onclick="setMode('Comics')">Comics</button>
-    <button id="btnModeStamps" class="mode-btn" onclick="setMode('Stamps')">Stamps</button>
-  </div>
+  // 2. Load or initialize user's scan quota & Pro flag
+  async function loadOrCreateProfile(user) {
+    let { data } = await sb.from("profiles").select("*").eq("id", user.id).single();
+    if (!data) {
+      const { data: created } = await sb.from("profiles")
+        .insert({ id: user.id, email: user.email, is_pro: false, scans_this_month: 0 })
+        .select().single();
+      data = created;
+    }
+    userProfile = data;
+  }
 
-  <!-- Camera Capture Panel -->
-  <div class="panel">
-    <input type="file" id="camInput1" accept="image/*" capture="environment" hidden onchange="handleCapture(1, this)" />
-    <input type="file" id="camInput2" accept="image/*" capture="environment" hidden onchange="handleCapture(2, this)" />
+  // 3. Call this right before running your Gemini AI scan!
+  async function canUserScan() {
+    if (!currentUser) {
+      openAuthModal();
+      return false;
+    }
+    if (userProfile?.is_pro) return true;
 
-    <div class="photo-grid">
-      <div class="photo-slot" id="slot1" onclick="document.getElementById('camInput1').click()">
-        <span id="label1">1. Tap for FRONT</span>
-        <small>Opens rear camera</small>
-      </div>
-      <div class="photo-slot" id="slot2" onclick="document.getElementById('camInput2').click()">
-        <span id="label2">2. Tap for BACK</span>
-        <small>Opens rear camera</small>
-      </div>
-    </div>
-
-    <button id="analyzeBtn" class="btn-green" onclick="analyzeItem()" disabled>Analyze with Gemini AI</button>
-    <div id="status">Ready! Tap Box 1 to snap the Front.</div>
-  </div>
-
-  <!-- Recent Scans & CSV Export -->
-  <div class="panel">
-    <div class="history-header">
-      <strong style="font-size: 0.95rem;"><span id="modeTitle">Cards</span> Scans (<span id="scanCount">0</span>)</strong>
-      <div style="display:flex; gap:6px;">
-        <button class="btn-gold" style="padding:6px 10px; font-size:0.8rem;" onclick="exportCSV()">Export CSV</button>
-        <button class="btn-dark" style="padding:6px 10px; font-size:0.8rem;" onclick="clearHistory()">Clear</button>
-      </div>
-    </div>
-    <div id="historyList"></div>
-  </div>
-
-  <div class="disclaimer">
-    Grades and dollar values are AI estimates for reference only, not professional appraisals.
-  </div>
-
-renderHistory();
-}
-  <script>
-    let currentMode = "Cards";
-    let base64Side1 = null;
-    let base64Side2 = null;
-    let scanHistory = JSON.parse(localStorage.getItem("benchscan_mobile_history") || "[]");
-
-    const MODE_LABELS = {
-      Cards:  { s1: "1. Tap for FRONT", s2: "2. Tap for BACK", sub2: "Opens rear camera", ready: "Card Mode: Snap Front & Back." },
-      Coins:  { s1: "1. Tap for OBVERSE", s2: "2. Tap for REVERSE", sub2: "Opens rear camera", ready: "Coin Mode: Snap Obverse & Reverse." },
-      Comics: { s1: "1. Tap FRONT COVER", s2: "2. Tap BACK COVER", sub2: "Opens rear camera", ready: "Comic Mode: Snap Front & Back Cover." },
-      Stamps: { s1: "1. Tap STAMP FRONT", s2: "2. Tap BACK (Optional)", sub2: "Check gum/hinge or skip", ready: "Stamp Mode: Snap Front (Back optional)." }
-    };
-
-    window.addEventListener("DOMContentLoaded", () => {
-      const savedKey = localStorage.getItem("benchscan_gemini_key") || "";
-      document.getElementById("apiKeyInput").value = savedKey;
-      renderHistory();
-    });
-
-    function saveApiKey() {
-      const key = document.getElementById("apiKeyInput").value.trim();
-      if (!key) return alert("Please enter a valid Gemini API key.");
-      localStorage.setItem("benchscan_gemini_key", key);
-      setStatus("API Key saved on device!");
+    if ((userProfile?.scans_this_month || 0) >= FREE_SCAN_LIMIT) {
+      openUpgradeModal();
+      return false;
     }
 
-    function setStatus(msg) {
-      document.getElementById("status").textContent = msg;
+    // Increment scan counter in Supabase
+    const nextCount = (userProfile?.scans_this_month || 0) + 1;
+    await sb.from("profiles").update({ scans_this_month: nextCount }).eq("id", currentUser.id);
+    userProfile.scans_this_month = nextCount;
+    updateSubscriptionUI();
+    return true;
+  }
+
+  // 4. Send user to Stripe Checkout pre-filled with their account email & ID
+  function redirectToStripeCheckout() {
+    if (!currentUser) return openAuthModal();
+    const checkoutUrl = `${STRIPE_PAYMENT_LINK}?client_reference_id=${currentUser.id}&prefilled_email=${encodeURIComponent(currentUser.email)}`;
+    window.open(checkoutUrl, "_blank");
+  }
+
+  // Placeholder UI hooks (connect to your Tailwind modals/badges)
+  function updateSubscriptionUI() {
+    const badge = document.getElementById("plan-badge");
+    if (!badge) return;
+    if (!currentUser) {
+      badge.textContent = "Sign In";
+    } else if (userProfile?.is_pro) {
+      badge.textContent = "PRO // UNLIMITED";
+    } else {
+      badge.textContent = `FREE (${userProfile?.scans_this_month || 0}/${FREE_SCAN_LIMIT} scans)`;
+    }
+  }
+
+  function openAuthModal() { alert("Sign in modal goes here!"); }
+  function openUpgradeModal() {
+    if (confirm("You've used all 15 free scans this month! Upgrade to BenchScan Pro for unlimited scans?")) {
+      redirectToStripeCheckout();
+    }
+  }
+
+  initAuth();
+</script>
+<body>
+  <header>
+    <div class="top-row">
+      <div class="brand">BenchScan Pro Mobile</div>
+      <span id="storefrontBadge" style="display:none; color:#4ade80; font-size:12px; font-weight:700;">● Storefront Edition</span>
+    </div>
+    <div class="key-bar" id="keyBar">
+      <input type="password" id="apiKeyInput" placeholder="Paste Gemini API Key..." />
+      <button class="btn btn-blue" onclick="saveKey()">Save</button>
+      <button class="btn btn-green" onclick="openApiPortal()">Get Free Key ↗</button>
+    </div>
+  </header>
+
+  <div class="modes" style="grid-template-columns: repeat(5, 1fr);">
+    <button class="mode-btn active" data-mode="Cards" onclick="setMode('Cards')">Cards</button>
+    <button class="mode-btn" data-mode="Coins" onclick="setMode('Coins')">Coins</button>
+    <button class="mode-btn" data-mode="Comics" onclick="setMode('Comics')">Comics</button>
+    <button class="mode-btn" data-mode="Stamps" onclick="setMode('Stamps')">Stamps</button>
+    <button class="mode-btn" data-mode="Anything" onclick="setMode('Anything')">Anything</button>
+  </div>
+
+  <div class="cam-wrap">
+    <video id="video" autoplay playsinline muted></video>
+    <div class="guide-overlay">
+      <div id="guideBox" class="guide-box guide-Cards"></div>
+    </div>
+  </div>
+
+  <div class="zoom-bar">
+    <span style="font-size:12px; font-weight:700; color:#ccc;">Zoom</span>
+    <input type="range" id="zoomSlider" min="1.0" max="4.0" step="0.1" value="1.0" oninput="onZoomInput(this.value)" />
+    <span id="zoomVal" class="zoom-val">1.0x</span>
+    <button class="btn btn-dark" onclick="onZoomInput(1.0)">1.0x</button>
+  </div>
+
+  <div class="controls">
+    <button id="snapBtn" class="btn snap-main" onclick="captureSide()">SNAP FRONT</button>
+    <button id="frontOnlyBtn" class="btn btn-teal snap-sub" style="display:none;" onclick="analyzeFrontOnly()">Analyze Front</button>
+    <button class="btn btn-red snap-sub" onclick="resetItem()">Reset</button>
+  </div>
+
+  <div id="status" class="status">Card Mode Ready! Align FRONT inside green box.</div>
+
+  <div class="summary-bar">
+    <div id="sessionTotal" class="total-val">Session Est. Total: $0.00</div>
+    <div class="export-btns">
+      <button class="btn btn-blue" onclick="exportCSV()">Export .CSV</button>
+      <button class="btn btn-purple" onclick="exportPhotoSheet()">Export Photo Sheet</button>
+      <button class="btn btn-dark" onclick="clearHistory()">Clear</button>
+    </div>
+  </div>
+
+  <div id="historyList" class="history"></div>
+  <div class="disclaimer">Disclaimer: Grades and dollar values are AI estimates for reference only, not professional appraisals.</div>
+  <canvas id="captureCanvas" style="display:none;"></canvas>
+  <script>
+    // Paste your key ONLY for private storefront tablets; keep "" for public/BYOK builds.
+    const STOREFRONT_API_KEY = "AQ.Ab8RN6Lv5UxX_ECcaFSCfgk1CrVcXNVuv9xSScp_0L2fh7-xbw";
+    const DEFAULT_ZOOMS = { Cards: 1.0, Coins: 2.2, Comics: 1.0, Stamps: 2.0, Anything: 1.0 };
+    let zoomPrefs = JSON.parse(localStorage.getItem("benchscan_zooms") || "null") || Object.assign({}, DEFAULT_ZOOMS);
+    let currentMode = "Cards";
+    let sideIdx = 0;
+    let capturedBlobs = [];
+    let isProcessing = false;
+    let scanHistory = JSON.parse(localStorage.getItem("benchscan_history") || "[]");
+
+    const video = document.getElementById("video");
+    const canvas = document.getElementById("captureCanvas");
+    const snapBtn = document.getElementById("snapBtn");
+    const frontOnlyBtn = document.getElementById("frontOnlyBtn");
+    const statusEl = document.getElementById("status");
+
+    function openApiPortal() {
+  const portalUrl = ["https:", "", "aistudio.google.com", "apikey"].join("/");
+  window.open(portalUrl, "_blank");
+}
+
+    function initApp() {
+      if (STOREFRONT_API_KEY.trim()) {
+        document.getElementById("keyBar").style.display = "none";
+        document.getElementById("storefrontBadge").style.display = "inline";
+      } else {
+        document.getElementById("apiKeyInput").value = localStorage.getItem("benchscan_api_key") || "";
+      }
+      applyZoomUI(zoomPrefs[currentMode] || 1.0);
+      renderHistory();
+      startCamera();
+    }
+
+    async function startCamera() {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: "environment" }, width: { ideal: 1920 }, height: { ideal: 1080 } },
+          audio: false
+        });
+        video.srcObject = stream;
+      } catch (err) {
+        statusEl.textContent = "Camera blocked: Allow camera permissions or open via HTTPS/localhost.";
+      }
+    }
+
+    function saveKey() {
+      const k = document.getElementById("apiKeyInput").value.trim();
+      if (!k) return alert("Enter a valid Gemini API key.");
+      localStorage.setItem("benchscan_api_key", k);
+      statusEl.textContent = "API Key saved on device!";
+    }
+
+    function getApiKey() {
+      return STOREFRONT_API_KEY.trim() || (localStorage.getItem("benchscan_api_key") || "").trim();
+    }
+
+    function applyZoomUI(z) {
+      const val = Math.max(1.0, Math.min(4.0, parseFloat(z) || 1.0));
+      document.getElementById("zoomSlider").value = val.toFixed(1);
+      document.getElementById("zoomVal").textContent = val.toFixed(1) + "x";
+      video.style.transform = `scale(${val})`;
+    }
+
+    function onZoomInput(val) {
+      const z = Math.round(parseFloat(val) * 10) / 10;
+      zoomPrefs[currentMode] = z;
+      localStorage.setItem("benchscan_zooms", JSON.stringify(zoomPrefs));
+      applyZoomUI(z);
     }
 
     function setMode(mode) {
+      if (isProcessing) return;
       currentMode = mode;
-      ["Cards", "Coins", "Comics", "Stamps"].forEach(m => {
-        document.getElementById(`btnMode${m}`).className = m === mode ? `mode-btn active-${m}` : "mode-btn";
-      });
-      document.getElementById("modeTitle").textContent = mode;
-      resetSlots();
-      renderHistory();
+      document.querySelectorAll(".mode-btn").forEach(b => b.classList.toggle("active", b.dataset.mode === mode));
+      document.getElementById("guideBox").className = "guide-box guide-" + mode;
+      applyZoomUI(zoomPrefs[mode] || 1.0);
+      resetItem();
     }
 
-    function resetSlots() {
-      base64Side1 = null;
-      base64Side2 = null;
-      document.getElementById("camInput1").value = "";
-      document.getElementById("camInput2").value = "";
-      const cfg = MODE_LABELS[currentMode];
-      document.getElementById("slot1").innerHTML = `<span>${cfg.s1}</span><small>Opens rear camera</small>`;
-      document.getElementById("slot2").innerHTML = `<span>${cfg.s2}</span><small>${cfg.sub2}</small>`;
-      document.getElementById("analyzeBtn").disabled = true;
-      setStatus(cfg.ready);
+    function captureCroppedDataUrl() {
+      const vw = video.videoWidth || 1280;
+      const vh = video.videoHeight || 720;
+      const zoom = parseFloat(document.getElementById("zoomSlider").value) || 1.0;
+
+      const zw = vw / zoom;
+      const zh = vh / zoom;
+      const zx = (vw - zw) / 2;
+      const zy = (vh - zh) / 2;
+
+      let wRatio = 0.52, hRatio = 0.82;
+      if (currentMode === "Coins") { wRatio = 0.58 * (vh / vw); hRatio = 0.58; }
+      else if (currentMode === "Comics") { wRatio = 0.58; hRatio = 0.88; }
+      else if (currentMode === "Stamps") { wRatio = 0.54 * (vh / vw); hRatio = 0.54; }
+	  else if (currentMode === "Anything") { wRatio = 0.78; hRatio = 0.76; }
+
+      const cw = zw * wRatio;
+      const ch = zh * hRatio;
+      const cx = zx + (zw - cw) / 2;
+      const cy = zy + (zh - ch) / 2;
+
+      const maxH = 850;
+      const scale = ch > maxH ? maxH / ch : 1;
+      canvas.width = Math.round(cw * scale);
+      canvas.height = Math.round(ch * scale);
+
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(video, cx, cy, cw, ch, 0, 0, canvas.width, canvas.height);
+      return canvas.toDataURL("image/jpeg", 0.88);
     }
 
-    function handleCapture(slotNum, inputEl) {
-      const file = inputEl.files && inputEl.files[0];
-      if (!file) return;
+    function captureSide() {
+      if (isProcessing || !video.srcObject) return;
+      const dataUrl = captureCroppedDataUrl();
+      capturedBlobs.push(dataUrl);
 
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        const img = new Image();
-        img.onload = () => {
-          const maxH = 850;
-          let w = img.width, h = img.height;
-          if (h > maxH) {
-            w = Math.round(w * (maxH / h));
-            h = maxH;
-          }
-          const canvas = document.createElement("canvas");
-          canvas.width = w;
-          canvas.height = h;
-          canvas.getContext("2d").drawImage(img, 0, 0, w, h);
-          const dataUrl = canvas.toDataURL("image/jpeg", 0.86);
-          const rawBase64 = dataUrl.split(",")[1];
+      if (sideIdx === 0) {
+        sideIdx = 1;
+        if (currentMode === "Cards") {
+          snapBtn.textContent = "SNAP BACK";
+          snapBtn.style.background = "#0078d7";
+          statusEl.textContent = "Front captured! Flip card to BACK and tap SNAP BACK.";
+        } else if (currentMode === "Coins") {
+          snapBtn.textContent = "SNAP REVERSE";
+          snapBtn.style.background = "#d97706";
+          statusEl.textContent = "Obverse captured! Flip coin to REVERSE and tap SNAP.";
+        } else if (currentMode === "Comics") {
+          snapBtn.textContent = "SNAP BACK COVER";
+          snapBtn.style.background = "#7c3aed";
+          statusEl.textContent = "Front cover captured! Flip comic to BACK COVER and tap SNAP.";
+        } else if (currentMode === "Stamps") {
+          snapBtn.textContent = "SNAP BACK (Optional)";
+          snapBtn.style.background = "#0d9488";
+          frontOnlyBtn.textContent = "Analyze Front";
+          frontOnlyBtn.style.display = "inline-block";
+          statusEl.textContent = "Stamp Front captured! Snap Back OR tap 'Analyze Front'.";
+        } else {
+          snapBtn.textContent = "SNAP ANGLE 2 (Optional)";
+          snapBtn.style.background = "#e11d48";
+          frontOnlyBtn.textContent = "Identify Now";
+          frontOnlyBtn.style.display = "inline-block";
+          statusEl.textContent = "Photo 1 captured! Snap Back/Label OR tap 'Identify Now'.";
+        }
+      } else {
+        runGeminiAnalysis();
+      }
+    }
 
-          document.getElementById(`slot${slotNum}`).innerHTML = `<img src="${dataUrl}" alt="Side ${slotNum}" />`;
+    function analyzeFrontOnly() {
+      if (isProcessing || capturedBlobs.length === 0) return;
+      runGeminiAnalysis();
+    }
 
-          if (slotNum === 1) {
-            base64Side1 = rawBase64;
-            if (currentMode === "Stamps") {
-              document.getElementById("analyzeBtn").disabled = false;
-              setStatus("Front ready! Tap Analyze now or snap Back.");
-            } else {
-              setStatus("Side 1 ready! Tap Box 2 for Side 2.");
-            }
-          } else {
-            base64Side2 = rawBase64;
-            setStatus("Both sides ready! Tap Analyze.");
-          }
+    function resetItem() {
+      if (isProcessing) return;
+      sideIdx = 0;
+      capturedBlobs = [];
+      frontOnlyBtn.style.display = "none";
+      snapBtn.style.background = "#16a34a";
 
-          if (base64Side1 && base64Side2) {
-            document.getElementById("analyzeBtn").disabled = false;
-          }
-        };
-        img.src = e.target.result;
+      const btnMap = {
+        Cards: "SNAP FRONT",
+        Coins: "SNAP OBVERSE",
+        Comics: "SNAP FRONT COVER",
+        Stamps: "SNAP STAMP FRONT",
+        Anything: "IDENTIFY OBJECT"
       };
-      reader.readAsDataURL(file);
+      const statusMap = {
+        Cards: "Card Mode Ready! Align FRONT inside green box.",
+        Coins: "Coin Mode Ready! Center OBVERSE inside circle guide.",
+        Comics: "Comic Mode Ready! Align FRONT COVER inside purple box.",
+        Stamps: "Stamp Mode Ready! Align STAMP FRONT inside guide box.",
+        Anything: "Lens Mode Ready! Frame any item, tag, or collectible."
+      };
+      snapBtn.textContent = btnMap[currentMode];
+      statusEl.textContent = statusMap[currentMode];
     }
-
-    function getPromptForMode(mode) {
+	function getPromptForMode(mode) {
       if (mode === "Cards") {
-        return `Analyze the front and back of this sports card. Return ONLY valid JSON with these exact keys:
-        {"sport":"Baseball|Football|Hockey|Basketball|Soccer|Other","year":"","manufacturer":"","set_name":"","card_number":"","player_name":"","team":"","parallel_or_insert":"","is_rookie":false,"serial_numbered":"","estimated_condition":"","condition_notes":"","estimated_raw_value":""}`;
+        return `Analyze this sports card (front and back). Return ONLY valid JSON with keys:
+        {"mode":"Cards","sport":"Baseball|Football|Hockey|Basketball|Soccer|Other","year":"","manufacturer":"","set_name":"","card_number":"","player_name":"","team":"","parallel_or_insert":"","is_rookie":"Yes|No","estimated_condition":"","condition_notes":"","estimated_value":"$X - $Y"}`;
       }
       if (mode === "Coins") {
-        return `Analyze the obverse (front) and reverse (back) of this coin. Return ONLY valid JSON with these exact keys:
-        {"country":"","year":"","mint_mark":"","denomination":"","coin_type":"","composition":"","estimated_grade":"","condition_notes":"","estimated_value":""}`;
+        return `Analyze this coin (obverse and reverse). Return ONLY valid JSON with keys:
+        {"mode":"Coins","country":"","year":"","mint_mark":"","denomination":"","coin_type":"","composition":"","estimated_grade":"","condition_notes":"","estimated_value":"$X - $Y"}`;
       }
       if (mode === "Comics") {
-        return `Analyze the front and back cover of this comic book. Return ONLY valid JSON with these exact keys:
-        {"publisher":"","series_title":"","issue_number":"","cover_year":"","cover_price":"","key_issue_notes":"","estimated_grade":"","condition_notes":"","estimated_value":""}`;
+        return `Analyze this comic book (front and back cover). Return ONLY valid JSON with keys:
+        {"mode":"Comics","publisher":"","series_title":"","issue_number":"","cover_year":"","key_issue_notes":"","estimated_grade":"","condition_notes":"","estimated_value":"$X - $Y"}`;
       }
-      return `Analyze this postage stamp (front and back if provided). Estimate Scott catalog number if recognizable, condition (e.g., MNH, Mint Hinged, Used, centering, tears/thins), and raw market value. Return ONLY valid JSON with these exact keys:
-      {"country":"","year":"","denomination":"","subject_series":"","catalog_number":"","perforation_color":"","estimated_condition":"","condition_notes":"","estimated_value":""}`;
+	   if (mode === "Anything") {
+        return `Act as an expert appraiser and visual identification engine (like Google Lens). Identify the exact object, brand, maker, model number, era/year, category, and notable features shown in the photo(s). Return ONLY valid JSON with keys:
+        {"mode":"Anything","category":"","brand_maker":"","item_name":"","model_or_era":"","estimated_condition":"","condition_notes":"","ebay_search_terms":"","estimated_value":"$X - $Y"}`;
+      }
+      return `Analyze this postage stamp. Return ONLY valid JSON with keys:
+      {"mode":"Stamps","country":"","year":"","denomination":"","subject_series":"","catalog_number":"","perforation_color":"","estimated_condition":"","condition_notes":"","estimated_value":"$X - $Y"}`;
+	  
     }
 
-    async function analyzeItem() {
-      const apiKey = (document.getElementById("apiKeyInput").value || localStorage.getItem("benchscan_gemini_key") || "").trim();
-      if (!apiKey) return alert("Please paste and save your Gemini API Key at the top first.");
-      if (!base64Side1) return;
-      if (currentMode !== "Stamps" && !base64Side2) return;
-
-      const btn = document.getElementById("analyzeBtn");
-      btn.disabled = true;
-      btn.textContent = "Reading with Gemini AI...";
-      setStatus(`Analyzing ${currentMode.toLowerCase()}...`);
-
-      const parts = [{ inline_data: { mime_type: "image/jpeg", data: base64Side1 } }];
-      if (base64Side2) {
-        parts.push({ inline_data: { mime_type: "image/jpeg", data: base64Side2 } });
-      }
-      parts.push({ text: getPromptForMode(currentMode) });
-
-      const models = ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-3.8-flash"];
-      let parsed = null;
-      let lastError = "";
-
-      for (const model of models) {
-        try {
-          const res = await fetch(`https://googleapis.com{model}:generateContent?key=${encodeURIComponent(apiKey)}`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              contents: [{ parts }],
-              generationConfig: { responseMimeType: "application/json", temperature: 0.1 }
-            })
-          });
-
-          if (!res.ok) {
-            lastError = `API ${res.status}`;
-            continue;
-          }
-
-          const json = await res.json();
-          const rawText = json.candidates?.[0]?.content?.parts?.[0]?.text || "";
-          parsed = JSON.parse(rawText);
-          break;
-        } catch (err) {
-          lastError = err.message;
-        }
-      }
-
-      btn.textContent = "Analyze with Gemini AI";
-
-      if (!parsed) {
-        btn.disabled = false;
-        setStatus(`Error: ${lastError || "Could not read item. Try again."}`);
+    async function runGeminiAnalysis() {
+      const apiKey = getApiKey();
+      if (!apiKey) {
+        alert("Please paste your Gemini API Key or tap 'Get Free Key ↗' first.");
         return;
       }
 
-      const activeMode = currentMode;
-      parsed._mode = activeMode;
-      parsed._timestamp = new Date().toLocaleString();
-      scanHistory.unshift(parsed);
-      localStorage.setItem("benchscan_mobile_history", JSON.stringify(scanHistory));
+      isProcessing = true;
+      frontOnlyBtn.style.display = "none";
+      snapBtn.disabled = true;
+      snapBtn.textContent = "Reading with AI...";
+      statusEl.textContent = `Analyzing ${currentMode} with Gemini AI...`;
+
+      const parts = capturedBlobs.map(url => ({
+        inline_data: { mime_type: "image/jpeg", data: url.split(",").at(1) }
+      }));
+      parts.push({ text: getPromptForMode(currentMode) });
+
+      const models = [
+        "gemini-3.8-flash",
+        "gemini-4-hydrogen",
+        "gemini-3.1-flash-lite",
+        "gemini-3.5-flash-lite"
+      ];
+      let parsed = null;
+      let lastError = "AI busy or invalid API key.";
+
+      for (const m of models) {
+        for (let attempt = 0; attempt < 2; attempt++) {
+          try {
+            const host = ["generativelanguage", "googleapis", "com"].join(".");
+            const endpoint = "https://" + [host, "v1beta", "models", `${m}:generateContent?key=${encodeURIComponent(apiKey)}`].join("/");
+            const res = await fetch(endpoint, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                contents: [{ parts: parts }],
+                generationConfig: { responseMimeType: "application/json", temperature: 0.1 }
+              })
+            });
+            if (!res.ok) {
+              const errBody = await res.json().catch(() => ({}));
+              lastError = (errBody.error && errBody.error.message) || `API Error ${res.status}`;
+              if (res.status === 503 && attempt === 0) {
+                statusEl.textContent = "Server busy, retrying automatically...";
+                await new Promise(r => setTimeout(r, 1500));
+                continue;
+              }
+              break;
+            }
+            const json = await res.json();
+            const firstCand = json.candidates ? json.candidates.at(0) : null;
+            const firstPart = firstCand && firstCand.content && firstCand.content.parts ? firstCand.content.parts.at(0) : null;
+            const rawText = firstPart && firstPart.text ? firstPart.text : "{}";
+            parsed = JSON.parse(rawText);
+            break;
+          } catch (e) {
+            lastError = e.message || lastError;
+          }
+        }
+        if (parsed) break;
+      }
+
+      isProcessing = false;
+      snapBtn.disabled = false;
+
+      if (!parsed) {
+        resetItem();
+        statusEl.textContent = "Scan failed: " + lastError;
+        return;
+      }
+
+      const entry = {
+        id: Date.now(),
+        mode: currentMode,
+        thumb1: capturedBlobs.at(0) || "",
+        thumb2: capturedBlobs.at(1) || "",
+        data: parsed
+      };
+      scanHistory.unshift(entry);
+      if (scanHistory.length > 60) scanHistory.pop();
+      localStorage.setItem("benchscan_history", JSON.stringify(scanHistory));
 
       renderHistory();
-      resetSlots();
-
-      if (activeMode === "Cards") setStatus(`Saved: ${parsed.player_name} (${parsed.year}) - ${parsed.estimated_raw_value}`);
-      else if (activeMode === "Coins") setStatus(`Saved: ${parsed.year}-${parsed.mint_mark} ${parsed.coin_type} - ${parsed.estimated_value}`);
-      else if (activeMode === "Comics") setStatus(`Saved: ${parsed.series_title} #${parsed.issue_number} - ${parsed.estimated_value}`);
-      else setStatus(`Saved: ${parsed.country} ${parsed.year} ${parsed.subject_series} - ${parsed.estimated_value}`);
+      resetItem();
+      statusEl.textContent = `Saved! ${buildTitle(entry)} (${parsed.estimated_value || ""})`;
     }
 
-    function buildEbaySoldUrl(query) {
-      return `https://ebay.com{encodeURIComponent(query)}&LH_Sold=1&LH_Complete=1`;
+    function buildTitle(item) {
+      const d = item.data;
+      if (item.mode === "Cards") return `${d.year || ""} ${d.manufacturer || ""} ${d.set_name || ""} #${d.card_number || ""} ${d.player_name || ""}`.replace(/\s+/g, " ").trim();
+      if (item.mode === "Coins") return `${d.country || ""} ${d.year || ""}${d.mint_mark && d.mint_mark !== "None" ? "-" + d.mint_mark : ""} ${d.denomination || ""} ${d.coin_type || ""}`.replace(/\s+/g, " ").trim();
+      if (item.mode === "Comics") return `${d.publisher || ""} ${d.series_title || ""} #${d.issue_number || ""} (${d.cover_year || ""})`.replace(/\s+/g, " ").trim();
+      if (item.mode === "Stamps") return `${d.country || ""} ${d.year || ""} ${d.subject_series || ""} (${d.catalog_number || ""})`.replace(/\s+/g, " ").trim();
+      return `${d.brand_maker || ""} ${d.item_name || ""} ${d.model_or_era ? "(" + d.model_or_era + ")" : ""}`.replace(/\s+/g, " ").trim();
+    }
+
+    function buildEbayQuery(item) {
+      const d = item.data;
+      let raw = "";
+      if (item.mode === "Cards") raw = `${d.year || ""} ${d.manufacturer || ""} ${d.set_name || ""} ${String(d.card_number || "").replace(/^#/, "")} ${d.player_name || ""}`;
+      else if (item.mode === "Coins") raw = `${d.country || ""} ${d.year || ""} ${d.mint_mark === "None" ? "" : d.mint_mark || ""} ${d.denomination || ""} ${d.coin_type || ""}`;
+      else if (item.mode === "Comics") raw = `${d.publisher || ""} ${d.series_title || ""} ${String(d.issue_number || "").replace(/^#/, "")}`;
+      else if (item.mode === "Stamps") raw = `${d.country || ""} ${d.year || ""} ${d.catalog_number || ""} ${d.subject_series || ""} stamp`;
+      else raw = d.ebay_search_terms || `${d.brand_maker || ""} ${d.item_name || ""} ${d.model_or_era || ""}`;
+
+      return raw.replace(/\b(\w+(?:\s+\w+)?)\s+\1\b/gi, "$1").replace(/\s+/g, " ").trim();
+    }
+
+    function openEbayComps(index) {
+      const item = scanHistory.at(index);
+      if (!item) return;
+      const q = buildEbayQuery(item);
+      const url = ["https:", "", "://ebay.com", "sch", "i.html?"].join("/") + `_nkw=${encodeURIComponent(q)}&LH_Sold=1&LH_Complete=1`;
+      window.open(url, "_blank");
+    }
+
+    function parseValueRange(str) {
+      const matches = String(str || "").match(/\d+(?:,\d{3})*(?:\.\d+)?/g);
+      if (!matches) return Array(0, 0);
+      const nums = matches.map(n => parseFloat(n.replace(/,/g, "")));
+      return Array(Math.min.apply(null, nums), Math.max.apply(null, nums));
     }
 
     function renderHistory() {
       const list = document.getElementById("historyList");
-      const filtered = scanHistory.filter(item => item._mode === currentMode);
-      document.getElementById("scanCount").textContent = filtered.length;
+      list.innerHTML = "";
+      let lowSum = 0, highSum = 0;
 
-      if (filtered.length === 0) {
-        list.innerHTML = `<div style="color:#71717a; font-size:0.85rem; text-align:center; padding:12px;">No ${currentMode.toLowerCase()} scanned yet.</div>`;
-        return;
-      }
+      scanHistory.forEach((item, idx) => {
+        const range = parseValueRange(item.data.estimated_value);
+        lowSum += range.at(0);
+        highSum += range.at(1);
 
-      list.innerHTML = filtered.map(item => {
-        let title = "", sub = "", price = "", grade = "", notes = "", query = "";
-
-        if (item._mode === "Cards") {
-          title = `${item.year} ${item.player_name} #${item.card_number}`;
-          sub = `${item.sport} • ${item.manufacturer} ${item.set_name}`;
-          price = item.estimated_raw_value;
-          grade = item.estimated_condition;
-          notes = item.condition_notes;
-          query = `${item.year} ${item.manufacturer} ${item.set_name} ${item.player_name} ${item.card_number}`;
-        } else if (item._mode === "Coins") {
-          title = `${item.year}-${item.mint_mark} ${item.coin_type}`;
-          sub = `${item.country} • ${item.denomination} (${item.composition})`;
-          price = item.estimated_value;
-          grade = item.estimated_grade;
-          notes = item.condition_notes;
-          query = `${item.year} ${item.mint_mark} ${item.coin_type} coin`;
-        } else if (item._mode === "Comics") {
-          title = `${item.series_title} #${item.issue_number} (${item.cover_year})`;
-sub = `${item.publisher} • Cover: ${item.cover_price}`;
-          price = item.estimated_value;
-          grade = item.estimated_grade;
-          notes = [item.key_issue_notes, item.condition_notes].filter(Boolean).join(" | ");
-          query = `${item.series_title} ${item.issue_number} ${item.cover_year} comic`;
-        } else {
-          title = `${item.country} ${item.year} ${item.denomination} - ${item.subject_series}`;
-          sub = `Catalog: ${item.catalog_number || "N/A"} • ${item.perforation_color || ""}`;
-          price = item.estimated_value;
-          grade = item.estimated_condition;
-          notes = item.condition_notes;
-          query = `${item.country} ${item.year} ${item.denomination} ${item.subject_series} stamp`;
-        }
-
-        return `
-          <div class="scan-card">
-            <div class="scan-top">
-              <div>
-                <div class="scan-title">${title}</div>
-                <div class="scan-sub">${sub}</div>
-              </div>
-              <div class="scan-val">
-                <div class="val-price">${price}</div>
-                <div class="val-grade">${grade}</div>
-                <a class="ebay-link" href="${buildEbaySoldUrl(query)}" target="_blank" rel="noopener">eBay Sold ↗</a>
-              </div>
+        const grade = item.data.estimated_condition || item.data.estimated_grade || "";
+        const card = document.createElement("div");
+        card.className = "scan-card";
+        card.innerHTML = `
+          <div class="scan-thumbs">
+            ${item.thumb1 ? `<img src="${item.thumb1}" alt="Front" />` : ""}
+            ${item.thumb2 ? `<img src="${item.thumb2}" alt="Back" />` : ""}
+          </div>
+          <div class="scan-info">
+            <div class="scan-title">${buildTitle(item)}</div>
+            <div class="scan-meta">[${item.mode}] ${grade} • ${item.data.condition_notes || ""}</div>
+            <div class="scan-bottom">
+              <span class="scan-price">${item.data.estimated_value || "N/A"}</span>
+              <button class="btn btn-amber" onclick="openEbayComps(${idx})">eBay Sold ↗</button>
             </div>
-            ${notes ? `<div class="scan-notes">${notes}</div>` : ""}
-          </div>`;
-      }).join("");
-    }
+          </div>
+        `;
+        list.appendChild(card);
+      });
 
-    function exportCSV() {
-      const filtered = scanHistory.filter(item => item._mode === currentMode);
-      if (filtered.length === 0) return alert(`No ${currentMode.toLowerCase()} to export yet.`);
-
-      let headers = [], rows = [];
-      if (currentMode === "Cards") {
-        headers = ["Timestamp","Sport","Year","Manufacturer","Set","Card #","Player Name","Team","Parallel","Rookie","Serial #","Est. Condition","Notes","Est. Raw Value"];
-        rows = filtered.map(i => [i._timestamp, i.sport, i.year, i.manufacturer, i.set_name, i.card_number, i.player_name, i.team, i.parallel_or_insert, i.is_rookie ? "Yes" : "No", i.serial_numbered, i.estimated_condition, i.condition_notes, i.estimated_raw_value]);
-      } else if (currentMode === "Coins") {
-        headers = ["Timestamp","Country","Year","Mint Mark","Denomination","Coin Type","Composition","Est. Grade","Notes","Est. Value"];
-        rows = filtered.map(i => [i._timestamp, i.country, i.year, i.mint_mark, i.denomination, i.coin_type, i.composition, i.estimated_grade, i.condition_notes, i.estimated_value]);
-      } else if (currentMode === "Comics") {
-        headers = ["Timestamp","Publisher","Series Title","Issue #","Cover Year","Cover Price","Key Issue Notes","Est. Grade","Condition Notes","Est. Value"];
-        rows = filtered.map(i => [i._timestamp, i.publisher, i.series_title, i.issue_number, i.cover_year, i.cover_price, i.key_issue_notes, i.estimated_grade, i.condition_notes, i.estimated_value]);
-      } else {
-        headers = ["Timestamp","Country","Year","Denomination","Subject/Series","Catalog #","Perforation/Color","Est. Condition","Condition Notes","Est. Value"];
-        rows = filtered.map(i => [i._timestamp, i.country, i.year, i.denomination, i.subject_series, i.catalog_number, i.perforation_color, i.estimated_condition, i.condition_notes, i.estimated_value]);
-      }
-
-      const csv = [headers, ...rows].map(r => r.map(v => `"${String(v ?? "").replace(/"/g, '""')}"`).join(",")).join("\n");
-      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `BenchScanPro_${currentMode}.csv`;
-      a.click();
-      URL.revokeObjectURL(url);
+      const totalEl = document.getElementById("sessionTotal");
+      totalEl.textContent = Math.abs(highSum - lowSum) < 0.01
+        ? `Session Est. Total: $${lowSum.toFixed(2)}`
+        : `Session Est. Total: $${lowSum.toFixed(2)} – $${highSum.toFixed(2)}`;
     }
 
     function clearHistory() {
-      if (!confirm(`Clear all saved ${currentMode.toLowerCase()} from this phone?`)) return;
-      scanHistory = scanHistory.filter(item => item._mode !== currentMode);
-      localStorage.setItem("benchscan_mobile_history", JSON.stringify(scanHistory));
+      if (!confirm("Clear all scanned items from this mobile session?")) return;
+      scanHistory = [];
+      localStorage.removeItem("benchscan_history");
       renderHistory();
     }
+
+    function exportCSV() {
+      if (!scanHistory.length) return alert("Scan at least one item first.");
+      const rows = [["Category", "Title", "Grade/Condition", "Notes", "Est. Value"]];
+      scanHistory.forEach(item => {
+        const d = item.data;
+        rows.push([
+          item.mode,
+          buildTitle(item),
+          d.estimated_condition || d.estimated_grade || "",
+          d.condition_notes || "",
+          d.estimated_value || ""
+        ]);
+      });
+      const csvContent = "\uFEFF" + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
+      downloadFile(csvContent, `BenchScan_Mobile_${Date.now()}.csv`, "text/csv;charset=utf-8;");
+    }
+
+    function exportPhotoSheet() {
+      if (!scanHistory.length) return alert("Scan at least one item first.");
+      let html = `<html><head><meta charset="utf-8"><style>table{border-collapse:collapse;width:100%;font-family:Arial}th,td{border:1px solid #999;padding:8px;text-align:left;vertical-align:middle}img{height:110px}</style></head><body><h2>BenchScan Pro Export</h2><table><tr><th>Front</th><th>Back</th><th>Category</th><th>Item Details</th><th>Grade</th><th>Notes</th><th>Est. Value</th></tr>`;
+      scanHistory.forEach(item => {
+        const d = item.data;
+        html += `<tr><td>${item.thumb1 ? `<img src="${item.thumb1}">` : ""}</td><td>${item.thumb2 ? `<img src="${item.thumb2}">` : ""}</td><td>${item.mode}</td><td>${buildTitle(item)}</td><td>${d.estimated_condition || d.estimated_grade || ""}</td><td>${d.condition_notes || ""}</td><td>${d.estimated_value || ""}</td></tr>`;
+      });
+      html += `</table></body></html>`;
+      downloadFile(html, `BenchScan_PhotoSheet_${Date.now()}.xls`, "application/vnd.ms-excel");
+    }
+
+    function downloadFile(content, filename, mime) {
+      const blob = new Blob([content], { type: mime });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      a.click();
+    }
+
+    initApp();
   </script>
+</body>
+</html>
 </body>
 </html>
