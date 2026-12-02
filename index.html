@@ -245,13 +245,21 @@
   </div>
 
   <script>
-    // Supabase & Subscription Setup
+        // Supabase & Subscription Setup
     const SUPABASE_URL = "https://supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_qGqHGl3lpR0QdwAkCmUWxQ_iZRkt5u1";
-    const STRIPE_PAYMENT_LINK = "pk_live_51Uhu0eGqRih481gUSVlgiXz0oe0QQOwKrv2AewxGEu1W6uwJWOAOpCZ70Zr5sJObYtJfAYJcArCqmA8HyoipwDRZ00CbtR2npu";
+    const STRIPE_PAYMENT_LINK = "https://stripe.com";
     const FREE_SCAN_LIMIT = 15;
 
-    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    let sb = null;
+    try {
+      if (window.supabase && typeof window.supabase.createClient === "function") {
+        sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+      }
+    } catch (e) {
+      console.warn("Supabase init skipped:", e);
+    }
+
     let currentUser = null;
     let userProfile = null;
     let isSignUpMode = false;
@@ -275,6 +283,10 @@
 
     async function handleEmailAuth(e) {
       e.preventDefault();
+      if (!sb) {
+        alert("Auth service unavailable offline. Check internet connection.");
+        return;
+      }
       const email = document.getElementById("auth-email").value.trim();
       const password = document.getElementById("auth-password").value;
       const errBox = document.getElementById("auth-error");
@@ -283,18 +295,18 @@
       submitBtn.disabled = true;
 
       try {
-        const { data, error } = isSignUpMode
-          ? await sb.auth.signUp({ email, password })
-          : await sb.auth.signInWithPassword({ email, password });
+        const res = isSignUpMode
+          ? await sb.auth.signUp({ email: email, password: password })
+          : await sb.auth.signInWithPassword({ email: email, password: password });
 
-        if (error) {
-          errBox.textContent = error.message;
+        if (res.error) {
+          errBox.textContent = res.error.message;
           errBox.style.display = "block";
           return;
         }
 
-        if (data && data.user) {
-          currentUser = data.user;
+        if (res.data && res.data.user) {
+          currentUser = res.data.user;
           await loadOrCreateProfile(currentUser);
           updateSubscriptionUI();
           closeAuthModal();
@@ -308,7 +320,9 @@
     }
 
     async function signOutUser() {
-      await sb.auth.signOut();
+      if (sb) {
+        try { await sb.auth.signOut(); } catch (e) {}
+      }
       currentUser = null;
       userProfile = null;
       updateSubscriptionUI();
@@ -316,13 +330,18 @@
     }
 
     async function loadOrCreateProfile(user) {
+      if (!sb) {
+        userProfile = { id: user.id, email: user.email, is_pro: false, scans_this_month: 0 };
+        return;
+      }
       try {
-        let { data } = await sb.from("profiles").select("*").eq("id", user.id).single();
+        let res = await sb.from("profiles").select("*").eq("id", user.id).single();
+        let data = res.data;
         if (!data) {
-          const { data: created } = await sb.from("profiles")
+          let created = await sb.from("profiles")
             .insert({ id: user.id, email: user.email, is_pro: false, scans_this_month: 0 })
             .select().single();
-          data = created;
+          data = created.data;
         }
         userProfile = data || { id: user.id, email: user.email, is_pro: false, scans_this_month: 0 };
       } catch (err) {
@@ -355,7 +374,11 @@
       }
 
       const nextCount = ((userProfile && userProfile.scans_this_month) || 0) + 1;
-      await sb.from("profiles").update({ scans_this_month: nextCount }).eq("id", currentUser.id);
+      if (sb) {
+        try {
+          await sb.from("profiles").update({ scans_this_month: nextCount }).eq("id", currentUser.id);
+        } catch (e) {}
+      }
       userProfile.scans_this_month = nextCount;
       updateSubscriptionUI();
       return true;
@@ -399,12 +422,21 @@
     // Keep "" for public GitHub Pages builds so your personal API key isn't exposed.
     const STOREFRONT_API_KEY = "";
     const DEFAULT_ZOOMS = { Cards: 1.0, Coins: 2.2, Comics: 1.0, Stamps: 2.0, Anything: 1.0 };
-    let zoomPrefs = JSON.parse(localStorage.getItem("benchscan_zooms") || "null") || Object.assign({}, DEFAULT_ZOOMS);
+    let zoomPrefs = Object.assign({}, DEFAULT_ZOOMS);
+    try {
+      const savedZooms = JSON.parse(localStorage.getItem("benchscan_zooms") || "null");
+      if (savedZooms) zoomPrefs = savedZooms;
+    } catch (e) {}
+
     let currentMode = "Cards";
     let sideIdx = 0;
-    let capturedBlobs = [];
+    let capturedBlobs = new Array();
     let isProcessing = false;
-    let scanHistory = JSON.parse(localStorage.getItem("benchscan_history") || "[]");
+    let scanHistory = new Array();
+    try {
+      const savedHist = JSON.parse(localStorage.getItem("benchscan_history") || "null");
+      if (Array.isArray(savedHist)) scanHistory = savedHist;
+    } catch (e) {}
 
     const video = document.getElementById("video");
     const canvas = document.getElementById("captureCanvas");
@@ -426,33 +458,44 @@
     }
 
     async function initApp() {
-      try {
-        const { data: { session } } = await sb.auth.getSession();
-        if (session && session.user) {
-          currentUser = session.user;
-          await loadOrCreateProfile(currentUser);
+      startCamera();
+
+      if (STOREFRONT_API_KEY.trim()) {
+        document.getElementById("keyBar").style.display = "none";
+        document.getElementById("storefrontBadge").style.display = "inline";
+      } else {
+        try {
+          document.getElementById("apiKeyInput").value = localStorage.getItem("benchscan_api_key") || "";
+        } catch (e) {}
+      }
+
+      applyZoomUI(zoomPrefs[currentMode] || 1.0);
+      renderHistory();
+
+      if (sb) {
+        try {
+          const sessionRes = await sb.auth.getSession();
+          const session = sessionRes && sessionRes.data && sessionRes.data.session;
+          if (session && session.user) {
+            currentUser = session.user;
+            await loadOrCreateProfile(currentUser);
+          }
+        } catch (err) {
+          console.warn("Auth init warning:", err);
         }
-      } catch (err) {
-        console.warn("Auth init warning:", err);
       }
       updateSubscriptionUI();
 
       if (!currentUser && new URLSearchParams(window.location.search).get("auth") === "1") {
         openAuthModal();
       }
-
-      if (STOREFRONT_API_KEY.trim()) {
-        document.getElementById("keyBar").style.display = "none";
-        document.getElementById("storefrontBadge").style.display = "inline";
-      } else {
-        document.getElementById("apiKeyInput").value = localStorage.getItem("benchscan_api_key") || "";
-      }
-      applyZoomUI(zoomPrefs[currentMode] || 1.0);
-      renderHistory();
-      startCamera();
     }
 
     async function startCamera() {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        statusEl.textContent = "Camera requires HTTPS (open via your GitHub Pages https:// link, not a local file).";
+        return;
+      }
       try {
         const stream = await navigator.mediaDevices.getUserMedia({
           video: { facingMode: { ideal: "environment" }, width: { ideal: 1920 }, height: { ideal: 1080 } },
@@ -460,19 +503,28 @@
         });
         video.srcObject = stream;
       } catch (err) {
-        statusEl.textContent = "Camera blocked: Allow camera permissions or open via HTTPS/localhost.";
+
+                statusEl.textContent = "Camera blocked: Allow camera permissions in browser settings.";
       }
     }
 
     function saveKey() {
-      const k = document.getElementById("apiKeyInput").value.trim();
+      const input = document.getElementById("apiKeyInput");
+      const k = input ? input.value.trim() : "";
       if (!k) return alert("Enter a valid Gemini API key.");
-      localStorage.setItem("benchscan_api_key", k);
+      try {
+        localStorage.setItem("benchscan_api_key", k);
+      } catch (e) {}
+      window._tempApiKey = k;
       statusEl.textContent = "API Key saved on device!";
+      alert("API Key saved!");
     }
 
     function getApiKey() {
-      return STOREFRONT_API_KEY.trim() || (localStorage.getItem("benchscan_api_key") || "").trim();
+      let saved = "";
+      try { saved = localStorage.getItem("benchscan_api_key") || ""; } catch (e) {}
+      const inputVal = (document.getElementById("apiKeyInput") && document.getElementById("apiKeyInput").value) || "";
+      return STOREFRONT_API_KEY.trim() || saved.trim() || (window._tempApiKey || "").trim() || inputVal.trim();
     }
 
     function applyZoomUI(z) {
@@ -485,7 +537,7 @@
     function onZoomInput(val) {
       const z = Math.round(parseFloat(val) * 10) / 10;
       zoomPrefs[currentMode] = z;
-      localStorage.setItem("benchscan_zooms", JSON.stringify(zoomPrefs));
+      try { localStorage.setItem("benchscan_zooms", JSON.stringify(zoomPrefs)); } catch (e) {}
       applyZoomUI(z);
     }
 
@@ -495,10 +547,11 @@
       document.querySelectorAll(".mode-btn").forEach(function(b) {
         b.classList.toggle("active", b.dataset.mode === mode);
       });
-document.getElementById("guideBox").className = "guide-box guide-" + mode;
-applyZoomUI(zoomPrefs[mode] || 1.0);
-resetItem();
-}
+      document.getElementById("guideBox").className = "guide-box guide-" + mode;
+      applyZoomUI(zoomPrefs[mode] || 1.0);
+      resetItem();
+    }
+
 function captureCroppedDataUrl() {
       const vw = video.videoWidth || 1280;
       const vh = video.videoHeight || 720;
@@ -691,44 +744,56 @@ function captureCroppedDataUrl() {
     }
 
     function parseValueRange(str) {
-      const matches = String(str || "").match(/\d+(?:,\d{3})*(?:\.\d+)?/g);
-      if (!matches || matches.length === 0) return;
-      const nums = matches.map(function(n) { return parseFloat(n.replace(/,/g, "")); });
-      return [Math.min.apply(null, nums), Math.max.apply(null, nums)];
+      var matches = String(str || "").match(/\d+(?:,\d{3})*(?:\.\d+)?/g);
+      if (!matches || matches.length === 0) {
+        return new Array(0, 0);
+      }
+      var nums = matches.map(function(n) {
+        return parseFloat(n.replace(/,/g, "")) || 0;
+      });
+      return new Array(Math.min.apply(null, nums), Math.max.apply(null, nums));
     }
 
     function renderHistory() {
-      const list = document.getElementById("historyList");
+      var list = document.getElementById("historyList");
+      if (!list) return;
       list.innerHTML = "";
-      let lowSum = 0, highSum = 0;
+      var lowSum = 0;
+      var highSum = 0;
 
       scanHistory.forEach(function(item, idx) {
-        const range = parseValueRange(item.data && item.data.estimated_value);
+        var range = parseValueRange(item.data && item.data.estimated_value);
         lowSum += range[0];
         highSum += range[1];
 
-        const grade = (item.data && (item.data.estimated_condition || item.data.estimated_grade)) || "";
-        const card = document.createElement("div");
-		card.className = "scan-card";
-const thumb1Html = item.thumb1 ? '' : '';
-const thumb2Html = item.thumb2 ? '' : '';
-card.innerHTML =
-'' + thumb1Html + thumb2Html + '' +
-'' +
-'' + escapeHtml(buildTitle(item)) + '' +
-'[' + escapeHtml(item.mode) + '] ' + escapeHtml(grade) + ' • ' + escapeHtml((item.data && item.data.condition_notes) || "") + '' +
-'' +
-'' + escapeHtml((item.data && item.data.estimated_value) || "N/A") + '' +
-'eBay Sold ↗' +
-'' +
-'';
-list.appendChild(card);
-});
-const totalEl = document.getElementById("sessionTotal");
-totalEl.textContent = Math.abs(highSum - lowSum) < 0.01
-? "Session Est. Total: $" + lowSum.toFixed(2)
-: "Session Est. Total: $" + lowSum.toFixed(2) + " – $" + highSum.toFixed(2);
-}
+        var grade = (item.data && (item.data.estimated_condition || item.data.estimated_grade)) || "";
+        var card = document.createElement("div");
+        card.className = "scan-card";
+
+        var thumb1Html = item.thumb1 ? '<img src="' + item.thumb1 + '" alt="Front" />' : '';
+        var thumb2Html = item.thumb2 ? '<img src="' + item.thumb2 + '" alt="Back" />' : '';
+
+        card.innerHTML =
+          '<div class="scan-thumbs">' + thumb1Html + thumb2Html + '</div>' +
+          '<div class="scan-info">' +
+            '<div class="scan-title">' + escapeHtml(buildTitle(item)) + '</div>' +
+            '<div class="scan-meta">[' + escapeHtml(item.mode) + '] ' + escapeHtml(grade) + ' • ' + escapeHtml((item.data && item.data.condition_notes) || "") + '</div>' +
+            '<div class="scan-bottom">' +
+              '<span class="scan-price">' + escapeHtml((item.data && item.data.estimated_value) || "N/A") + '</span>' +
+              '<button class="btn btn-amber" onclick="openEbayComps(' + idx + ')">eBay Sold ↗</button>' +
+            '</div>' +
+          '</div>';
+
+        list.appendChild(card);
+      });
+
+      var totalEl = document.getElementById("sessionTotal");
+      if (totalEl) {
+        totalEl.textContent = Math.abs(highSum - lowSum) < 0.01
+          ? "Session Est. Total: $" + lowSum.toFixed(2)
+          : "Session Est. Total: $" + lowSum.toFixed(2) + " – $" + highSum.toFixed(2);
+      }
+    }
 function clearHistory() {
 if (!confirm("Clear all scanned items from this mobile session?")) return;
 scanHistory = [];
