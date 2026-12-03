@@ -671,16 +671,19 @@
           parts.push({ inline_data: { mime_type: "image/jpeg", data: dataUrl.split(",")[1] } });
         });
 
-        const model = "gemini-2.5-flash";
-        const url = "https://googleapis.com" + encodeURIComponent(apiKey);
+        const isVertexExpressKey = apiKey.indexOf("AQ.") === 0;
+        const url = isVertexExpressKey
+          ? "https://googleapis.com" + encodeURIComponent(apiKey)
+          : "https://googleapis.com" + encodeURIComponent(apiKey);
+
         const res = await fetch(url, {
           method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "x-goog-api-key": apiKey
-          },
-          body: JSON.stringify({ contents: [{ parts: parts }] })
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [{ role: "user", parts: parts }]
+          })
         });
+
         const json = await res.json();
         if (!res.ok) throw new Error((json.error && json.error.message) || "Gemini API error");
 
