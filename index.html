@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="theme-color" content="#1a2744" />
-  <script src="https://unpkg.com"></script>
   <title>BenchScan Pro Mobile — Collectibles AI</title>
   <link id="favicon" rel="icon" type="image/png" />
   <script>
@@ -86,7 +85,6 @@
     .btn-teal { background: #0ea5e9; }
     .btn-red { background: #dc2626; }
     .btn-dark { background: #1a2744; border: 1px solid #38bdf8; }
-
     .modes { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; padding: 12px 12px 6px; max-width: 520px; margin: 0 auto; }
     .mode-btn { background: #e0f2fe; color: #1a2744; border: 1.5px solid #bae6fd; padding: 9px 4px; border-radius: 8px; font-weight: 700; font-size: 12px; cursor: pointer; transition: all 0.15s ease; }
     .mode-btn:hover { border-color: #0ea5e9; background: #bae6fd; }
@@ -199,7 +197,7 @@
       </div>
 
       <h2 id="auth-title" style="font-size:20px; font-weight:800; color:#1a2744; margin-bottom:4px;">Sign in to Your Vault</h2>
-      <p id="auth-subtitle" style="font-size:13px; color:#475569; margin-bottom:16px;">Sync your cards & coins across devices. Includes 15 free AI scans/month.</p>
+      <p id="auth-subtitle" style="font-size:13px; color:#475569; margin-bottom:16px;">Sync your cards &amp; coins across devices. Includes 15 free lifetime AI scans.</p>
 
       <form id="auth-form" onsubmit="handleEmailAuth(event)" style="display:flex; flex-direction:column; gap:10px;">
         <input id="auth-email" type="email" required placeholder="collector@example.com"
@@ -237,9 +235,9 @@
     </div>
   </div>
   <script>
-    const SUPABASE_URL = "https://gfmamwrdqvskucnrmzzi.supabase.co";
+    const SUPABASE_URL = "https://supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_qGqHGl3lpR0QdwAkCmUWxQ_iZRkt5u1";
-    const STRIPE_PAYMENT_LINK = "pk_live_51Uhu0eGqRih481gUSVlgiXz0oe0QQOwKrv2AewxGEu1W6uwJWOAOpCZ70Zr5sJObYtJfAYJcArCqmA8HyoipwDRZ00CbtR2npu";
+    const STRIPE_PAYMENT_LINK = "";
     const FREE_SCAN_LIMIT = 15;
 
     let currentUser = null;
@@ -257,33 +255,14 @@
     }
 
     function openAuthModal() {
-      const modal = document.getElementById("authModal");
-      const loggedOutView = document.getElementById("authLoggedOutView");
-      const loggedInView = document.getElementById("authLoggedInView");
-      if (!modal) return;
-
-      if (currentUser) {
-        if (loggedOutView) loggedOutView.style.display = "none";
-        if (loggedInView) loggedInView.style.display = "block";
-        const emailEl = document.getElementById("accountEmailDisplay");
-        const statusEl = document.getElementById("accountPlanDisplay");
-        if (emailEl) emailEl.textContent = currentUser.email || "";
-        const isPro = Boolean(userProfile && userProfile.is_pro);
-        const count = Number((userProfile && userProfile.scans_this_month) || 0);
-        if (statusEl) {
-          statusEl.innerHTML = isPro
-            ? 'Plan: <strong style="color:#4ade80;">PRO // UNLIMITED</strong>'
-            : 'Plan: <strong>FREE TRIAL</strong> (' + count + '/' + FREE_SCAN_LIMIT + ' lifetime scans used)';
-        }
-      } else {
-        if (loggedOutView) loggedOutView.style.display = "block";
-        if (loggedInView) loggedInView.style.display = "none";
-      }
-      modal.style.display = "flex";
+      updateSubscriptionUI();
+      const modal = document.getElementById("auth-modal");
+      if (modal) modal.style.display = "flex";
     }
 
     function closeAuthModal() {
-      document.getElementById("auth-modal").style.display = "none";
+      const modal = document.getElementById("auth-modal");
+      if (modal) modal.style.display = "none";
     }
 
     function toggleAuthMode() {
@@ -293,7 +272,6 @@
       document.getElementById("auth-toggle-btn").textContent = isSignUpMode ? "Already have an account? Sign in" : "Need an account? Sign up free";
       document.getElementById("auth-error").style.display = "none";
     }
-
     async function handleEmailAuth(e) {
       e.preventDefault();
       const email = document.getElementById("auth-email").value.trim();
@@ -316,6 +294,7 @@
         const data = await res.json();
 
         if (!res.ok) {
+          errBox.style.color = "#dc2626";
           errBox.textContent = data.error_description || data.msg || data.message || "Authentication failed.";
           errBox.style.display = "block";
           return;
@@ -342,6 +321,7 @@
           closeAuthModal();
         }
       } catch (err) {
+        errBox.style.color = "#dc2626";
         errBox.textContent = "Network error: " + (err.message || "Check internet connection.");
         errBox.style.display = "block";
       } finally {
@@ -349,7 +329,7 @@
       }
     }
 
-        async function signOutUser() {
+    async function signOutUser() {
       currentUser = null;
       accessToken = null;
       userProfile = null;
@@ -357,7 +337,6 @@
       updateSubscriptionUI();
       closeAuthModal();
     }
-
     async function loadOrCreateProfile(user) {
       try {
         const getRes = await fetch(
@@ -388,7 +367,7 @@
 
     function redirectToStripeCheckout() {
       if (!currentUser) return openAuthModal();
-      if (STRIPE_PAYMENT_LINK.indexOf("https://buy.stripe.com") !== 0) {
+      if (STRIPE_PAYMENT_LINK.indexOf("https://stripe.com") !== 0) {
         alert("Stripe Payment Link is not configured yet.");
         return;
       }
@@ -412,7 +391,6 @@
       }
       return true;
     }
-
     function updateSubscriptionUI() {
       const badge = document.getElementById("plan-badge");
       const signoutBtn = document.getElementById("signout-btn");
@@ -431,7 +409,7 @@
         document.getElementById("account-email").textContent = currentUser.email || "";
         document.getElementById("account-plan").textContent = (userProfile && userProfile.is_pro)
           ? "PRO // Unlimited Scans"
-          : "FREE (" + ((userProfile && userProfile.scans_this_month) || 0) + "/" + FREE_SCAN_LIMIT + " lifetime scans used)";
+          : "FREE TRIAL (" + ((userProfile && userProfile.scans_this_month) || 0) + "/" + FREE_SCAN_LIMIT + " lifetime scans used)";
         const upgradeBtn = document.getElementById("upgrade-now-btn");
         if (upgradeBtn) upgradeBtn.style.display = (userProfile && userProfile.is_pro) ? "none" : "block";
       } else {
@@ -471,7 +449,6 @@
     const snapBtn = document.getElementById("snapBtn");
     const frontOnlyBtn = document.getElementById("frontOnlyBtn");
     const statusEl = document.getElementById("status");
-
     function escapeHtml(str) {
       return String(str || "")
         .replace(/&/g, "&amp;")
@@ -687,7 +664,6 @@
         });
         const json = await res.json();
 
-        // 1. Handle scan #16 server block (403 FREE_LIMIT_REACHED)
         if (res.status === 403 && json.error === "FREE_LIMIT_REACHED") {
           if (userProfile) userProfile.scans_this_month = FREE_SCAN_LIMIT;
           updateSubscriptionUI();
@@ -697,10 +673,8 @@
           return;
         }
 
-        // 2. Handle any other API error
         if (!res.ok) throw new Error((json.error && (json.error.message || json.error)) || "AI scan error");
 
-        // 3. Sync the updated lifetime scan count returned from Supabase
         if (typeof json.scans_used === "number" && userProfile) {
           userProfile.scans_this_month = json.scans_used;
           updateSubscriptionUI();
@@ -729,7 +703,6 @@
         resetItem();
       }
     }
-
     function buildTitle(item) {
       const d = item.data || {};
       if (item.mode === "Cards") return [d.year, d.manufacturer, d.set_name, d.player_name, d.card_number ? ("#" + d.card_number) : ""].filter(Boolean).join(" ") || "Sports Card";
@@ -750,6 +723,7 @@
       const q = buildEbayQuery(item);
       window.open("https://ebay.com" + encodeURIComponent(q) + "&LH_Sold=1&LH_Complete=1", "_blank");
     }
+
     function parseValueRange(str) {
       const matches = String(str || "").match(/\d+(?:,\d{3})*(?:\.\d+)?/g);
       if (!matches || matches.length === 0) {
@@ -798,7 +772,6 @@
           : "Session Est. Total: $" + lowSum.toFixed(2) + " – $" + highSum.toFixed(2);
       }
     }
-
     function clearHistory() {
       if (!confirm("Clear all scanned items from this mobile session?")) return;
       scanHistory = new Array();
