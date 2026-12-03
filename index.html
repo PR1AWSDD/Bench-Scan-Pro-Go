@@ -651,7 +651,7 @@
     }
 
     async function runGeminiAnalysis() {
-      const apiKey = getApiKey();
+      const apiKey = getApiKey().trim();
       if (!apiKey) {
         alert("Please paste your Gemini API Key or tap 'Get Free Key ↗' first.");
         return;
@@ -671,8 +671,9 @@
           parts.push({ inline_data: { mime_type: "image/jpeg", data: dataUrl.split(",")[1] } });
         });
 
-        const endpoint = "https://googleapis.com" + encodeURIComponent(apiKey);
-        const res = await fetch(endpoint, {
+        const model = "gemini-2.5-flash";
+        const url = `https://googleapis.com{model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+        const res = await fetch(url, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ contents: [{ parts: parts }] })
