@@ -87,7 +87,6 @@
     .mode-btn { background: #e0f2fe; color: #1a2744; border: 1.5px solid #bae6fd; padding: 9px 4px; border-radius: 8px; font-weight: 700; font-size: 12px; cursor: pointer; transition: all 0.15s ease; }
     .mode-btn:hover { border-color: #0ea5e9; background: #bae6fd; }
     .mode-btn.active { background: #2563eb; color: #ffffff; border-color: #0ea5e9; box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25); }
-
     .cam-wrap { position: relative; width: calc(100% - 24px); max-width: 520px; aspect-ratio: 4 / 3; margin: 8px auto; background: #0f172a; border-radius: 14px; overflow: hidden; border: 2.5px solid #bae6fd; box-shadow: 0 4px 14px rgba(26, 39, 68, 0.08); }
     video { width: 100%; height: 100%; object-fit: cover; transform-origin: center center; }
     .guide-overlay { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; }
@@ -97,6 +96,8 @@
     .guide-Comics { width: 58%; height: 88%; border-radius: 6px; }
     .guide-Stamps { width: 54%; aspect-ratio: 1 / 1; border-radius: 6px; }
     .guide-Anything { width: 78%; height: 76%; border-radius: 12px; }
+    .focus-ring { position: absolute; width: 54px; height: 54px; border: 2px solid #38bdf8; border-radius: 50%; transform: translate(-50%, -50%) scale(1.2); opacity: 0; pointer-events: none; transition: transform 0.2s ease, opacity 0.25s ease; box-shadow: 0 0 10px rgba(56, 189, 248, 0.5); }
+    .focus-ring.active { opacity: 1; transform: translate(-50%, -50%) scale(1); }
 
     .zoom-bar { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 8px 14px; max-width: 520px; margin: 0 auto; color: #1a2744; font-weight: 700; font-size: 13px; }
     .zoom-bar input[type="range"] { flex: 1; accent-color: #2563eb; }
@@ -145,11 +146,12 @@
     <button class="mode-btn" data-mode="Anything" onclick="setMode('Anything')">Anything</button>
   </div>
 
-  <div class="cam-wrap">
+  <div class="cam-wrap" id="camWrap" onclick="tapToFocus(event)">
     <video id="video" autoplay playsinline muted></video>
     <div class="guide-overlay">
       <div id="guideBox" class="guide-box guide-Cards"></div>
     </div>
+    <div id="focusRing" class="focus-ring"></div>
   </div>
 
   <div class="zoom-bar">
@@ -179,7 +181,6 @@
   <div id="historyList" class="history"></div>
   <div class="disclaimer">Disclaimer: Grades and dollar values are AI estimates for reference only, not professional appraisals.</div>
   <canvas id="captureCanvas" style="display:none;"></canvas>
-  <!-- Account & Pro Paywall Modal -->
   <div id="auth-modal" style="display:none; position:fixed; inset:0; z-index:50; background:rgba(26,39,68,0.75); backdrop-filter:blur(4px); align-items:center; justify-content:center; padding:16px;">
     <div style="width:100%; max-width:400px; border-radius:16px; background:#f8fafc; border:2px solid #bae6fd; padding:24px; color:#0a0a0a; box-shadow:0 20px 40px rgba(0,0,0,0.25);">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
@@ -190,7 +191,7 @@
       </div>
 
       <h2 id="auth-title" style="font-size:20px; font-weight:800; color:#1a2744; margin-bottom:4px;">Sign in to Your Vault</h2>
-      <p id="auth-subtitle" style="font-size:13px; color:#475569; margin-bottom:16px;">Sync your cards &amp; coins across devices. Includes 15 free AI scans.</p>
+      <p id="auth-subtitle" style="font-size:13px; color:#475569; margin-bottom:16px;">Sync your cards &amp; coins across devices.</p>
 
       <form id="auth-form" onsubmit="handleEmailAuth(event)" style="display:flex; flex-direction:column; gap:10px;">
         <input id="auth-email" type="email" required placeholder="collector@example.com"
@@ -262,7 +263,7 @@
         if (authSubtitle) authSubtitle.textContent = "Continue scanning cards, coins, comics & collectibles without limits.";
       } else {
         if (limitBanner) limitBanner.style.display = "none";
-        if (authSubtitle) authSubtitle.textContent = "Sync your cards & coins across devices. Includes 15 free AI scans.";
+        if (authSubtitle) authSubtitle.textContent = "Sync your cards & coins across devices.";
       }
       const modal = document.getElementById("auth-modal");
       if (modal) modal.style.display = "flex";
@@ -280,7 +281,6 @@
       document.getElementById("auth-toggle-btn").textContent = isSignUpMode ? "Already have an account? Sign in" : "Need an account? Sign up free";
       document.getElementById("auth-error").style.display = "none";
     }
-
     async function handleEmailAuth(e) {
       e.preventDefault();
       const email = document.getElementById("auth-email").value.trim();
@@ -466,6 +466,53 @@
         .replace(/'/g, "&#39;");
     }
 
+    async function applyCoinAutofocus(point) {
+      if (!video || !video.srcObject) return;
+      const tracks = video.srcObject.getVideoTracks();
+      if (!tracks || !tracks.length) return;
+      const track = tracks[0];
+      if (!track.getCapabilities || !track.applyConstraints) return;
+
+      try {
+        const caps = track.getCapabilities();
+        const adv = {};
+        if (Array.isArray(caps.focusMode)) {
+          if (point && caps.focusMode.includes("single-shot")) {
+            adv.focusMode = "single-shot";
+          } else if (caps.focusMode.includes("continuous")) {
+            adv.focusMode = "continuous";
+          }
+        }
+        if (point && caps.pointsOfInterest) {
+          adv.pointsOfInterest = [point];
+        }
+        if (Object.keys(adv).length > 0) {
+          await track.applyConstraints({ advanced: [adv] });
+        }
+      } catch (e) {}
+    }
+
+    async function tapToFocus(e) {
+      const wrap = document.getElementById("camWrap");
+      const ring = document.getElementById("focusRing");
+      if (!wrap || !ring || !video.srcObject) return;
+
+      const rect = wrap.getBoundingClientRect();
+      const px = e.clientX - rect.left;
+      const py = e.clientY - rect.top;
+      const normX = Math.max(0, Math.min(1, px / rect.width));
+      const normY = Math.max(0, Math.min(1, py / rect.height));
+
+      ring.style.left = px + "px";
+      ring.style.top = py + "px";
+      ring.classList.add("active");
+      clearTimeout(window._focusRingTimer);
+      window._focusRingTimer = setTimeout(function() {
+        ring.classList.remove("active");
+      }, 900);
+
+      await applyCoinAutofocus({ x: normX, y: normY });
+    }
     async function startCamera() {
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
         statusEl.textContent = "Camera API unavailable in this browser.";
@@ -478,11 +525,13 @@
         });
         video.srcObject = stream;
         await video.play();
+        if (currentMode === "Coins") applyCoinAutofocus();
       } catch (err1) {
         try {
           const fallbackStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
           video.srcObject = fallbackStream;
           await video.play();
+          if (currentMode === "Coins") applyCoinAutofocus();
         } catch (err2) {
           statusEl.textContent = "Camera blocked or not found: " + (err2.message || "Check browser camera permissions");
         }
@@ -511,6 +560,7 @@
       });
       document.getElementById("guideBox").className = "guide-box guide-" + mode;
       applyZoomUI(zoomPrefs[mode] || 1.0);
+      if (mode === "Coins") applyCoinAutofocus();
       resetItem();
     }
     function captureCroppedDataUrl() {
@@ -691,7 +741,6 @@
         resetItem();
       }
     }
-
     function buildTitle(item) {
       const d = item.data || {};
       if (item.mode === "Cards") return [d.year, d.manufacturer, d.set_name, d.player_name, d.card_number ? ("#" + d.card_number) : ""].filter(Boolean).join(" ") || "Sports Card";
@@ -764,7 +813,6 @@
           : "Session Est. Total: $" + lowSum.toFixed(2) + " – $" + highSum.toFixed(2);
       }
     }
-
     function clearHistory() {
       if (!confirm("Clear all scanned items from this mobile session?")) return;
       scanHistory = [];
