@@ -190,7 +190,7 @@
       </div>
 
       <h2 id="auth-title" style="font-size:20px; font-weight:800; color:#1a2744; margin-bottom:4px;">Sign in to Your Vault</h2>
-      <p id="auth-subtitle" style="font-size:13px; color:#475569; margin-bottom:16px;">Sync your cards &amp; coins across devices. Includes 15 free lifetime AI scans.</p>
+      <p id="auth-subtitle" style="font-size:13px; color:#475569; margin-bottom:16px;">Sync your cards &amp; coins across devices. Includes 15 free AI scans.</p>
 
       <form id="auth-form" onsubmit="handleEmailAuth(event)" style="display:flex; flex-direction:column; gap:10px;">
         <input id="auth-email" type="email" required placeholder="collector@example.com"
@@ -262,7 +262,7 @@
         if (authSubtitle) authSubtitle.textContent = "Continue scanning cards, coins, comics & collectibles without limits.";
       } else {
         if (limitBanner) limitBanner.style.display = "none";
-        if (authSubtitle) authSubtitle.textContent = "Sync your cards & coins across devices. Includes 15 free lifetime AI scans.";
+        if (authSubtitle) authSubtitle.textContent = "Sync your cards & coins across devices. Includes 15 free AI scans.";
       }
       const modal = document.getElementById("auth-modal");
       if (modal) modal.style.display = "flex";
