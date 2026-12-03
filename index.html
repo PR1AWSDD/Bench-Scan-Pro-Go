@@ -705,7 +705,12 @@
       const item = scanHistory[index];
       if (!item) return;
       const q = buildEbayQuery(item);
-      window.open("https://ebay.com" + encodeURIComponent(q) + "&LH_Sold=1&LH_Complete=1", "_blank");
+      const ebayUrl = new URL("https://ebay.com");
+      ebayUrl.pathname = "/sch/i.html";
+      ebayUrl.searchParams.set("_nkw", q);
+      ebayUrl.searchParams.set("LH_Sold", "1");
+      ebayUrl.searchParams.set("LH_Complete", "1");
+      window.open(ebayUrl.toString(), "_blank");
     }
 
     function parseValueRange(str) {
