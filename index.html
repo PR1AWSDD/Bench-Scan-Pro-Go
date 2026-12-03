@@ -672,7 +672,7 @@
         });
 
         const model = "gemini-2.5-flash";
-        const url = `https://googleapis.com{model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+        const url = "https://googleapis.com" + encodeURIComponent(apiKey);
         const res = await fetch(url, {
           method: "POST",
           headers: {
