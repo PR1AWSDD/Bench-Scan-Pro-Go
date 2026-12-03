@@ -509,7 +509,8 @@
       let saved = "";
       try { saved = localStorage.getItem("benchscan_api_key") || ""; } catch (e) {}
       const inputVal = (document.getElementById("apiKeyInput") && document.getElementById("apiKeyInput").value) || "";
-      return STOREFRONT_API_KEY.trim() || saved.trim() || (window._tempApiKey || "").trim() || inputVal.trim();
+      const raw = STOREFRONT_API_KEY || saved || window._tempApiKey || inputVal || "";
+      return raw.replace(/[^A-Za-z0-9_\-]/g, "");
     }
 
     function applyZoomUI(z) {
@@ -695,7 +696,12 @@
         } catch (storageErr) {}
         renderHistory();
       } catch (err) {
-        alert("Scan failed: " + err.message);
+        const msg = (err && err.message) || String(err);
+        if (msg.indexOf("Failed to fetch") !== -1) {
+          alert("Scan failed: Network blocked or timed out reaching Google Gemini API. Check your internet/VPN/ad-blocker and verify your Gemini API key has no extra spaces.");
+        } else {
+          alert("Scan failed: " + msg);
+        }
       } finally {
         isProcessing = false;
         snapBtn.disabled = false;
