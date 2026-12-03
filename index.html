@@ -665,16 +665,12 @@
         }
 
         const rawText = (json.candidates && json.candidates[0] && json.candidates[0].content && json.candidates[0].content.parts && json.candidates[0].content.parts[0] && json.candidates[0].content.parts[0].text) || "{}";
-        const cleaned = rawText.replace(/```json|```/gi, "").trim();
-        const rawText = (json.candidates && json.candidates[0] && json.candidates[0].content && json.candidates[0].content.parts && json.candidates[0].content.parts[0] && json.candidates[0].content.parts[0].text) || "{}";
-        const jsonMatch = rawText.replace(/```json|```/gi, "").trim().match(/\{[\s\S]*\}/);
-        const cleaned = jsonMatch ? jsonMatch[0] : "{}";
-        let parsed;
-        try {
-          parsed = JSON.parse(cleaned);
-        } catch (parseErr) {
-          parsed = JSON.parse(cleaned.replace(/[\u0000-\u001F]+/g, " "));
-        }
+        const firstBrace = rawText.indexOf("{");
+        const lastBrace = rawText.lastIndexOf("}");
+        const cleaned = (firstBrace !== -1 && lastBrace > firstBrace)
+          ? rawText.slice(firstBrace, lastBrace + 1)
+          : "{}";
+        const parsed = JSON.parse(cleaned);
 
         scanHistory.unshift({
           mode: currentMode,
@@ -695,6 +691,7 @@
         resetItem();
       }
     }
+
     function buildTitle(item) {
       const d = item.data || {};
       if (item.mode === "Cards") return [d.year, d.manufacturer, d.set_name, d.player_name, d.card_number ? ("#" + d.card_number) : ""].filter(Boolean).join(" ") || "Sports Card";
@@ -709,7 +706,7 @@
       return buildTitle(item);
     }
 
-      function openEbayComps(index) {
+    function openEbayComps(index) {
       const item = scanHistory[index];
       if (!item) return;
       const q = buildEbayQuery(item);
@@ -720,7 +717,6 @@
       ebayUrl.searchParams.set("LH_Complete", "1");
       window.open(ebayUrl.toString(), "_blank");
     }
-
 
     function parseValueRange(str) {
       const matches = String(str || "").match(/\d+(?:,\d{3})*(?:\.\d+)?/g);
