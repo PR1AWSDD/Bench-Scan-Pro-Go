@@ -6,11 +6,6 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="theme-color" content="#1a2744" />
   <script src="https://unpkg.com"></script>
-  <script>
-    if (!window.supabase) {
-      document.write('<script src="https://jsdelivr.net"><\/script>');
-    }
-  </script>
   <title>BenchScan Pro Mobile — Collectibles AI</title>
   <link id="favicon" rel="icon" type="image/png" />
   <script>
@@ -242,27 +237,24 @@
     </div>
   </div>
   <script>
-    const SUPABASE_URL = "https://supabase.co";
+        const SUPABASE_URL = "https://supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_qGqHGl3lpR0QdwAkCmUWxQ_iZRkt5u1";
     const STRIPE_PAYMENT_LINK = "https://stripe.com";
     const FREE_SCAN_LIMIT = 15;
 
-    let sb = null;
-    function getSupabase() {
-      if (sb) return sb;
-      try {
-        if (window.supabase && typeof window.supabase.createClient === "function") {
-          sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-        }
-      } catch (e) {
-        console.warn("Supabase init error:", e);
-      }
-      return sb;
-    }
-
     let currentUser = null;
+    let accessToken = null;
     let userProfile = null;
     let isSignUpMode = false;
+
+    function sbHeaders(token) {
+      const h = {
+        "apikey": SUPABASE_ANON_KEY,
+        "Content-Type": "application/json"
+      };
+      if (token) h["Authorization"] = "Bearer " + token;
+      return h;
+    }
 
     function openAuthModal() {
       updateSubscriptionUI();
@@ -283,11 +275,6 @@
 
     async function handleEmailAuth(e) {
       e.preventDefault();
-      const client = getSupabase();
-      if (!client) {
-        alert("Supabase library was blocked by your browser's ad-blocker or Tracking Prevention. Disable shields for this site and reload.");
-        return;
-      }
       const email = document.getElementById("auth-email").value.trim();
       const password = document.getElementById("auth-password").value;
       const errBox = document.getElementById("auth-error");
@@ -296,54 +283,79 @@
       submitBtn.disabled = true;
 
       try {
-        const res = isSignUpMode
-          ? await client.auth.signUp({ email: email, password: password })
-          : await client.auth.signInWithPassword({ email: email, password: password });
+        const endpoint = isSignUpMode
+          ? SUPABASE_URL + "/auth/v1/signup"
+          : SUPABASE_URL + "/auth/v1/token?grant_type=password";
 
-        if (res.error) {
-          errBox.textContent = res.error.message;
+        const res = await fetch(endpoint, {
+          method: "POST",
+          headers: sbHeaders(),
+          body: JSON.stringify({ email: email, password: password })
+        });
+        const data = await res.json();
+
+        if (!res.ok) {
+          errBox.textContent = data.error_description || data.msg || data.message || "Authentication failed.";
           errBox.style.display = "block";
           return;
         }
 
-        if (res.data && res.data.user) {
-          currentUser = res.data.user;
+        const user = data.user || (data.session && data.session.user);
+        const token = data.access_token || (data.session && data.session.access_token);
+
+        if (user && !token) {
+          errBox.style.color = "#16a34a";
+          errBox.textContent = "Account created! Check your email to confirm, or disable 'Confirm email' in Supabase Auth settings.";
+          errBox.style.display = "block";
+          return;
+        }
+
+        if (user && token) {
+          currentUser = user;
+          accessToken = token;
+          try {
+            localStorage.setItem("benchscan_session", JSON.stringify({ user: user, access_token: token }));
+          } catch (err) {}
           await loadOrCreateProfile(currentUser);
           updateSubscriptionUI();
           closeAuthModal();
         }
       } catch (err) {
-        errBox.textContent = err.message || "Authentication error.";
+        errBox.textContent = "Network error: " + (err.message || "Check internet connection.");
         errBox.style.display = "block";
       } finally {
         submitBtn.disabled = false;
       }
     }
-    async function signOutUser() {
-      const client = getSupabase(); if (client) {
-        try { await sb.auth.signOut(); } catch (e) {}
-      }
+
+        async function signOutUser() {
       currentUser = null;
+      accessToken = null;
       userProfile = null;
+      try { localStorage.removeItem("benchscan_session"); } catch (e) {}
       updateSubscriptionUI();
       closeAuthModal();
     }
 
     async function loadOrCreateProfile(user) {
-      const client = getSupabase(); if (client) {
-        userProfile = { id: user.id, email: user.email, is_pro: false, scans_this_month: 0 };
-        return;
-      }
       try {
-        let res = await sb.from("profiles").select("*").eq("id", user.id).single();
-        let data = res.data;
-        if (!data) {
-          let created = await sb.from("profiles")
-            .insert({ id: user.id, email: user.email, is_pro: false, scans_this_month: 0 })
-            .select().single();
-          data = created.data;
+        const getRes = await fetch(
+          SUPABASE_URL + "/rest/v1/profiles?id=eq." + encodeURIComponent(user.id) + "&select=*",
+          { headers: sbHeaders(accessToken) }
+        );
+        const rows = await getRes.json();
+        if (Array.isArray(rows) && rows.length > 0) {
+          userProfile = rows[0];
+          return;
         }
-        userProfile = data || { id: user.id, email: user.email, is_pro: false, scans_this_month: 0 };
+
+        const insRes = await fetch(SUPABASE_URL + "/rest/v1/profiles", {
+          method: "POST",
+          headers: Object.assign({}, sbHeaders(accessToken), { "Prefer": "return=representation" }),
+          body: JSON.stringify({ id: user.id, email: user.email, is_pro: false, scans_this_month: 0 })
+        });
+        const created = await insRes.json();
+        userProfile = (Array.isArray(created) && created[0]) || { id: user.id, email: user.email, is_pro: false, scans_this_month: 0 };
       } catch (err) {
         userProfile = { id: user.id, email: user.email, is_pro: false, scans_this_month: 0 };
       }
@@ -360,7 +372,7 @@
     }
 
     async function canUserScan() {
-      const client = getSupabase(); if (client) {
+      if (!currentUser) {
         openAuthModal();
         return false;
       }
@@ -374,11 +386,13 @@
       }
 
       const nextCount = ((userProfile && userProfile.scans_this_month) || 0) + 1;
-      if (sb) {
-        try {
-          await sb.from("profiles").update({ scans_this_month: nextCount }).eq("id", currentUser.id);
-        } catch (e) {}
-      }
+      try {
+        await fetch(SUPABASE_URL + "/rest/v1/profiles?id=eq." + encodeURIComponent(currentUser.id), {
+          method: "PATCH",
+          headers: sbHeaders(accessToken),
+          body: JSON.stringify({ scans_this_month: nextCount })
+        });
+      } catch (e) {}
       userProfile.scans_this_month = nextCount;
       updateSubscriptionUI();
       return true;
@@ -418,6 +432,7 @@
         badge.textContent = "FREE (" + ((userProfile && userProfile.scans_this_month) || 0) + "/" + FREE_SCAN_LIMIT + ")";
       }
     }
+
     const STOREFRONT_API_KEY = "";
     const DEFAULT_ZOOMS = { Cards: 1.0, Coins: 2.2, Comics: 1.0, Stamps: 2.0, Anything: 1.0 };
     let zoomPrefs = Object.assign({}, DEFAULT_ZOOMS);
@@ -819,16 +834,15 @@
       applyZoomUI(zoomPrefs[currentMode] || 1.0);
       renderHistory();
 
-      const client = getSupabase(); if (client) {
-        try {
-          const sessionRes = await sb.auth.getSession();
-          const session = sessionRes && sessionRes.data && sessionRes.data.session;
-          if (session && session.user) {
-            currentUser = session.user;
-            await loadOrCreateProfile(currentUser);
-          }
-        } catch (err) {}
-      }
+      try {
+        const savedSession = JSON.parse(localStorage.getItem("benchscan_session") || "null");
+        if (savedSession && savedSession.user && savedSession.access_token) {
+          currentUser = savedSession.user;
+          accessToken = savedSession.access_token;
+          await loadOrCreateProfile(currentUser);
+        }
+      } catch (err) {}
+
       updateSubscriptionUI();
 
       if (!currentUser && new URLSearchParams(window.location.search).get("auth") === "1") {
