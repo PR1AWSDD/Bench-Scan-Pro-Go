@@ -510,7 +510,7 @@
       try { saved = localStorage.getItem("benchscan_api_key") || ""; } catch (e) {}
       const inputVal = (document.getElementById("apiKeyInput") && document.getElementById("apiKeyInput").value) || "";
       const raw = STOREFRONT_API_KEY || saved || window._tempApiKey || inputVal || "";
-      return raw.replace(/[^A-Za-z0-9_\-]/g, "");
+      return raw.replace(/[^A-Za-z0-9_.\-]/g, "");
     }
 
     function applyZoomUI(z) {
@@ -675,7 +675,10 @@
         const url = `https://googleapis.com{model}:generateContent?key=${encodeURIComponent(apiKey)}`;
         const res = await fetch(url, {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: {
+            "Content-Type": "application/json",
+            "x-goog-api-key": apiKey
+          },
           body: JSON.stringify({ contents: [{ parts: parts }] })
         });
         const json = await res.json();
