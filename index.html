@@ -5,7 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="theme-color" content="#1a2744" />
-  <script src="https://jsdelivr.net"></script>
+  <script src="https://unpkg.com"></script>
+  <script>
+    if (!window.supabase) {
+      document.write('<script src="https://jsdelivr.net"><\/script>');
+    }
+  </script>
   <title>BenchScan Pro Mobile — Collectibles AI</title>
   <link id="favicon" rel="icon" type="image/png" />
   <script>
@@ -243,11 +248,17 @@
     const FREE_SCAN_LIMIT = 15;
 
     let sb = null;
-    try {
-      if (window.supabase && typeof window.supabase.createClient === "function") {
-        sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    function getSupabase() {
+      if (sb) return sb;
+      try {
+        if (window.supabase && typeof window.supabase.createClient === "function") {
+          sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        }
+      } catch (e) {
+        console.warn("Supabase init error:", e);
       }
-    } catch (e) {}
+      return sb;
+    }
 
     let currentUser = null;
     let userProfile = null;
@@ -272,8 +283,9 @@
 
     async function handleEmailAuth(e) {
       e.preventDefault();
-      if (!sb) {
-        alert("Auth service unavailable offline.");
+      const client = getSupabase();
+      if (!client) {
+        alert("Supabase library was blocked by your browser's ad-blocker or Tracking Prevention. Disable shields for this site and reload.");
         return;
       }
       const email = document.getElementById("auth-email").value.trim();
@@ -285,8 +297,8 @@
 
       try {
         const res = isSignUpMode
-          ? await sb.auth.signUp({ email: email, password: password })
-          : await sb.auth.signInWithPassword({ email: email, password: password });
+          ? await client.auth.signUp({ email: email, password: password })
+          : await client.auth.signInWithPassword({ email: email, password: password });
 
         if (res.error) {
           errBox.textContent = res.error.message;
@@ -308,7 +320,7 @@
       }
     }
     async function signOutUser() {
-      if (sb) {
+      const client = getSupabase(); if (client) {
         try { await sb.auth.signOut(); } catch (e) {}
       }
       currentUser = null;
@@ -318,7 +330,7 @@
     }
 
     async function loadOrCreateProfile(user) {
-      if (!sb) {
+      const client = getSupabase(); if (client) {
         userProfile = { id: user.id, email: user.email, is_pro: false, scans_this_month: 0 };
         return;
       }
@@ -348,7 +360,7 @@
     }
 
     async function canUserScan() {
-      if (!currentUser) {
+      const client = getSupabase(); if (client) {
         openAuthModal();
         return false;
       }
@@ -807,7 +819,7 @@
       applyZoomUI(zoomPrefs[currentMode] || 1.0);
       renderHistory();
 
-      if (sb) {
+      const client = getSupabase(); if (client) {
         try {
           const sessionRes = await sb.auth.getSession();
           const session = sessionRes && sessionRes.data && sessionRes.data.session;
