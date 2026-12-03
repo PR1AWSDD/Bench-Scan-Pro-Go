@@ -161,6 +161,12 @@
     <button class="btn btn-dark" onclick="onZoomInput(1.0)">1.0x</button>
   </div>
 
+  <div id="macroBar" class="zoom-bar" style="display:none; padding-top:0;">
+    <span style="font-size:12px; font-weight:700; color:#1a2744;">Macro</span>
+    <input type="range" id="macroSlider" min="0" max="1" step="0.01" value="0.15" oninput="onMacroFocusInput(this.value)" />
+    <button id="macroLensBtn" class="btn btn-dark" onclick="toggleMacroCamera()">Switch Lens</button>
+  </div>
+
   <div class="controls">
     <button id="snapBtn" class="btn snap-main" onclick="captureSide()">SNAP FRONT</button>
     <button id="frontOnlyBtn" class="btn btn-teal snap-sub" style="display:none;" onclick="analyzeFrontOnly()">Analyze Front</button>
@@ -451,6 +457,10 @@
       if (Array.isArray(savedHist)) scanHistory = savedHist;
     } catch (e) {}
 
+    let rearVideoDevices = [];
+    let currentRearIdx = 0;
+    let isMacroLensActive = false;
+
     const video = document.getElementById("video");
     const canvas = document.getElementById("captureCanvas");
     const snapBtn = document.getElementById("snapBtn");
@@ -466,6 +476,59 @@
         .replace(/'/g, "&#39;");
     }
 
+    async function refreshRearCameras() {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return;
+      try {
+        const devices = await navigator.mediaDevices.enumerateDevices();
+        const videos = devices.filter(function(d) { return d.kind === "videoinput"; });
+        const rears = videos.filter(function(d) {
+          const lbl = (d.label || "").toLowerCase();
+          return lbl.includes("back") || lbl.includes("rear") || lbl.includes("environment") || lbl.includes("macro") || lbl.includes("ultra");
+        });
+        rearVideoDevices = rears.length > 0 ? rears : videos;
+      } catch (e) {}
+    }
+
+    async function toggleMacroCamera() {
+      await refreshRearCameras();
+      if (rearVideoDevices.length <= 1) {
+        statusEl.textContent = "Only 1 rear lens exposed by browser—use Macro slider or tap coin to focus.";
+        return;
+      }
+      isMacroLensActive = !isMacroLensActive;
+      let targetIdx = (currentRearIdx + 1) % rearVideoDevices.length;
+      if (isMacroLensActive) {
+        const macroIdx = rearVideoDevices.findIndex(function(d) {
+          const lbl = (d.label || "").toLowerCase();
+          return lbl.includes("macro") || lbl.includes("ultra") || lbl.includes("0.5");
+        });
+        if (macroIdx !== -1) targetIdx = macroIdx;
+      }
+      currentRearIdx = targetIdx;
+      await startCamera(rearVideoDevices[currentRearIdx].deviceId);
+      statusEl.textContent = isMacroLensActive
+        ? "Macro / Secondary Lens active! Hold coin 2–4 inches away."
+        : "Primary Rear Lens active.";
+    }
+
+    async function onMacroFocusInput(val) {
+      if (!video || !video.srcObject) return;
+      const tracks = video.srcObject.getVideoTracks();
+      if (!tracks || !tracks.length) return;
+      const track = tracks[0];
+      if (!track.getCapabilities || !track.applyConstraints) return;
+      try {
+        const caps = track.getCapabilities();
+        if (caps.focusDistance) {
+          const min = caps.focusDistance.min || 0;
+          const max = caps.focusDistance.max || 1;
+          const dist = min + (parseFloat(val) * (max - min));
+          await track.applyConstraints({
+            advanced: [{ focusMode: "manual", focusDistance: dist }]
+          });
+        }
+      } catch (e) {}
+    }
     async function applyCoinAutofocus(point) {
       if (!video || !video.srcObject) return;
       const tracks = video.srcObject.getVideoTracks();
@@ -513,18 +576,24 @@
 
       await applyCoinAutofocus({ x: normX, y: normY });
     }
-    async function startCamera() {
+
+    async function startCamera(specificDeviceId) {
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
         statusEl.textContent = "Camera API unavailable in this browser.";
         return;
       }
+      if (video.srcObject) {
+        video.srcObject.getTracks().forEach(function(t) { t.stop(); });
+      }
       try {
-        const stream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: { ideal: "environment" }, width: { ideal: 1920 }, height: { ideal: 1080 } },
-          audio: false
-        });
+        const videoConstraints = specificDeviceId
+          ? { deviceId: { exact: specificDeviceId }, width: { ideal: 1920 }, height: { ideal: 1080 } }
+          : { facingMode: { ideal: "environment" }, width: { ideal: 1920 }, height: { ideal: 1080 } };
+
+        const stream = await navigator.mediaDevices.getUserMedia({ video: videoConstraints, audio: false });
         video.srcObject = stream;
         await video.play();
+        await refreshRearCameras();
         if (currentMode === "Coins") applyCoinAutofocus();
       } catch (err1) {
         try {
@@ -559,6 +628,8 @@
         b.classList.toggle("active", b.dataset.mode === mode);
       });
       document.getElementById("guideBox").className = "guide-box guide-" + mode;
+      const macroBar = document.getElementById("macroBar");
+      if (macroBar) macroBar.style.display = (mode === "Coins") ? "flex" : "none";
       applyZoomUI(zoomPrefs[mode] || 1.0);
       if (mode === "Coins") applyCoinAutofocus();
       resetItem();
