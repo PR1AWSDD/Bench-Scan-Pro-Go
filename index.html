@@ -68,9 +68,6 @@
     header { background: #1a2744; color: #f8fafc; padding: 12px 14px; border-bottom: 2px solid #2563eb; position: sticky; top: 0; z-index: 20; box-shadow: 0 2px 8px rgba(26, 39, 68, 0.12); }
     .top-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
     .brand { font-weight: 800; color: #ffffff; font-size: 16px; letter-spacing: 0.3px; }
-    .key-bar { display: flex; gap: 6px; margin-top: 8px; align-items: center; }
-    .key-bar input { flex: 1; background: #ffffff; border: 1.5px solid #bae6fd; color: #0a0a0a; padding: 7px 10px; border-radius: 8px; font-size: 13px; }
-    .key-bar input:focus { outline: none; border-color: #38bdf8; }
 
     .btn { border: none; border-radius: 8px; padding: 8px 12px; font-weight: 700; font-size: 12px; cursor: pointer; color: #ffffff; transition: background 0.15s ease, transform 0.1s ease; }
     .btn:active { transform: scale(0.98); }
@@ -85,6 +82,7 @@
     .btn-teal { background: #0ea5e9; }
     .btn-red { background: #dc2626; }
     .btn-dark { background: #1a2744; border: 1px solid #38bdf8; }
+
     .modes { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; padding: 12px 12px 6px; max-width: 520px; margin: 0 auto; }
     .mode-btn { background: #e0f2fe; color: #1a2744; border: 1.5px solid #bae6fd; padding: 9px 4px; border-radius: 8px; font-weight: 700; font-size: 12px; cursor: pointer; transition: all 0.15s ease; }
     .mode-btn:hover { border-color: #0ea5e9; background: #bae6fd; }
@@ -131,17 +129,11 @@
     <div class="top-row">
       <div class="brand">BenchScan Pro Mobile</div>
       <div style="display:flex; align-items:center; gap:8px;">
-        <span id="storefrontBadge" style="display:none; color:#38bdf8; font-size:12px; font-weight:700;">● Storefront Edition</span>
         <button id="plan-badge" type="button" onclick="openAuthModal()"
           style="background:#2563eb; color:#ffffff; border:1px solid #38bdf8; border-radius:999px; padding:5px 12px; font-size:12px; font-weight:700; cursor:pointer;">
           Sign In
         </button>
       </div>
-    </div>
-    <div class="key-bar" id="keyBar">
-      <input type="password" id="apiKeyInput" placeholder="Paste Gemini API Key..." />
-      <button class="btn btn-blue" onclick="saveKey()">Save</button>
-      <button class="btn btn-green" onclick="openApiPortal()">Get Free Key ↗</button>
     </div>
   </header>
 
@@ -187,10 +179,11 @@
   <div id="historyList" class="history"></div>
   <div class="disclaimer">Disclaimer: Grades and dollar values are AI estimates for reference only, not professional appraisals.</div>
   <canvas id="captureCanvas" style="display:none;"></canvas>
+  <!-- Account & Pro Paywall Modal -->
   <div id="auth-modal" style="display:none; position:fixed; inset:0; z-index:50; background:rgba(26,39,68,0.75); backdrop-filter:blur(4px); align-items:center; justify-content:center; padding:16px;">
     <div style="width:100%; max-width:400px; border-radius:16px; background:#f8fafc; border:2px solid #bae6fd; padding:24px; color:#0a0a0a; box-shadow:0 20px 40px rgba(0,0,0,0.25);">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
-        <span style="font-family:monospace; font-size:11px; font-weight:800; letter-spacing:1px; padding:4px 10px; border-radius:999px; background:#e0f2fe; color:#2563eb;">
+        <span id="modal-pill" style="font-family:monospace; font-size:11px; font-weight:800; letter-spacing:1px; padding:4px 10px; border-radius:999px; background:#e0f2fe; color:#2563eb;">
           BENCHSCAN PRO VAULT
         </span>
         <button type="button" onclick="closeAuthModal()" style="background:none; border:none; font-size:22px; color:#64748b; cursor:pointer;">&times;</button>
@@ -213,13 +206,16 @@
         </button>
       </form>
 
-      <div id="account-panel" style="display:none; flex-direction:column; gap:10px;">
+      <div id="account-panel" style="display:none; flex-direction:column; gap:12px;">
+        <div id="limit-banner" style="display:none; background:#fef2f2; border:1.5px solid #fecaca; border-radius:10px; padding:12px; font-size:13px; color:#991b1b; font-weight:600;">
+          You have used all 15 free scans! Upgrade to BenchScan Pro to unlock unlimited AI scans.
+        </div>
         <div style="background:#e0f2fe; border:1px solid #bae6fd; border-radius:10px; padding:12px; font-size:13px; color:#1a2744;">
           <div><strong>Account:</strong> <span id="account-email"></span></div>
           <div style="margin-top:4px;"><strong>Plan Status:</strong> <span id="account-plan"></span></div>
         </div>
         <button type="button" id="upgrade-now-btn" onclick="redirectToStripeCheckout()"
-          style="width:100%; border-radius:8px; background:#2563eb; border:none; padding:11px; font-size:14px; font-weight:700; color:#ffffff; cursor:pointer;">
+          style="width:100%; border-radius:8px; background:#16a34a; border:none; padding:12px; font-size:14px; font-weight:800; color:#ffffff; cursor:pointer; box-shadow:0 4px 12px rgba(22,163,74,0.25);">
           Upgrade to BenchScan Pro (Unlimited Scans) ↗
         </button>
       </div>
@@ -235,9 +231,10 @@
     </div>
   </div>
   <script>
-    const SUPABASE_URL = "https://gfmamwrdqvskucnrmzzi.supabase.co";
+    const SUPABASE_URL = "https://supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_qGqHGl3lpR0QdwAkCmUWxQ_iZRkt5u1";
-    const STRIPE_PAYMENT_LINK = "pk_live_51Uhu0eGqRih481gUSVlgiXz0oe0QQOwKrv2AewxGEu1W6uwJWOAOpCZ70Zr5sJObYtJfAYJcArCqmA8HyoipwDRZ00CbtR2npu";
+    // Paste your Stripe Payment Link URL here (e.g. "https://stripe.com...")
+    const STRIPE_PAYMENT_LINK = "";
     const FREE_SCAN_LIMIT = 15;
 
     let currentUser = null;
@@ -254,8 +251,19 @@
       return h;
     }
 
-    function openAuthModal() {
+    function openAuthModal(showLimitPaywall) {
       updateSubscriptionUI();
+      const limitBanner = document.getElementById("limit-banner");
+      const authTitle = document.getElementById("auth-title");
+      const authSubtitle = document.getElementById("auth-subtitle");
+      if (showLimitPaywall && currentUser) {
+        if (limitBanner) limitBanner.style.display = "block";
+        if (authTitle) authTitle.textContent = "Upgrade to BenchScan Pro";
+        if (authSubtitle) authSubtitle.textContent = "Continue scanning cards, coins, comics & collectibles without limits.";
+      } else {
+        if (limitBanner) limitBanner.style.display = "none";
+        if (authSubtitle) authSubtitle.textContent = "Sync your cards & coins across devices. Includes 15 free lifetime AI scans.";
+      }
       const modal = document.getElementById("auth-modal");
       if (modal) modal.style.display = "flex";
     }
@@ -272,6 +280,7 @@
       document.getElementById("auth-toggle-btn").textContent = isSignUpMode ? "Already have an account? Sign in" : "Need an account? Sign up free";
       document.getElementById("auth-error").style.display = "none";
     }
+
     async function handleEmailAuth(e) {
       e.preventDefault();
       const email = document.getElementById("auth-email").value.trim();
@@ -366,31 +375,31 @@
     }
 
     function redirectToStripeCheckout() {
-      if (!currentUser) return openAuthModal();
-      if (STRIPE_PAYMENT_LINK.indexOf("https://stripe.com") !== 0) {
-        alert("Stripe Payment Link is not configured yet.");
+      if (!currentUser) return openAuthModal(false);
+      if (!STRIPE_PAYMENT_LINK || STRIPE_PAYMENT_LINK.indexOf("https://") !== 0) {
+        alert("Paste your Stripe Payment Link URL (https://stripe.com...) into STRIPE_PAYMENT_LINK in index.html.");
         return;
       }
-      const checkoutUrl = STRIPE_PAYMENT_LINK + "?client_reference_id=" + encodeURIComponent(currentUser.id) + "&prefilled_email=" + encodeURIComponent(currentUser.email);
+      const sep = STRIPE_PAYMENT_LINK.indexOf("?") === -1 ? "?" : "&";
+      const checkoutUrl = STRIPE_PAYMENT_LINK + sep + "client_reference_id=" + encodeURIComponent(currentUser.id) + "&prefilled_email=" + encodeURIComponent(currentUser.email);
       window.open(checkoutUrl, "_blank");
     }
 
     async function canUserScan() {
       if (!currentUser) {
-        openAuthModal();
+        openAuthModal(false);
         return false;
       }
       if (userProfile && userProfile.is_pro) return true;
 
       const currentCount = Number((userProfile && userProfile.scans_this_month) || 0);
       if (currentCount >= FREE_SCAN_LIMIT) {
-        if (confirm("You've used all 15 free lifetime scans! Upgrade to BenchScan Pro for unlimited scans?")) {
-          redirectToStripeCheckout();
-        }
+        openAuthModal(true);
         return false;
       }
       return true;
     }
+
     function updateSubscriptionUI() {
       const badge = document.getElementById("plan-badge");
       const signoutBtn = document.getElementById("signout-btn");
@@ -409,7 +418,7 @@
         document.getElementById("account-email").textContent = currentUser.email || "";
         document.getElementById("account-plan").textContent = (userProfile && userProfile.is_pro)
           ? "PRO // Unlimited Scans"
-          : "FREE TRIAL (" + ((userProfile && userProfile.scans_this_month) || 0) + "/" + FREE_SCAN_LIMIT + " lifetime scans used)";
+          : "FREE (" + ((userProfile && userProfile.scans_this_month) || 0) + "/" + FREE_SCAN_LIMIT + " lifetime scans used)";
         const upgradeBtn = document.getElementById("upgrade-now-btn");
         if (upgradeBtn) upgradeBtn.style.display = (userProfile && userProfile.is_pro) ? "none" : "block";
       } else {
@@ -425,8 +434,6 @@
         badge.textContent = "FREE (" + ((userProfile && userProfile.scans_this_month) || 0) + "/" + FREE_SCAN_LIMIT + ")";
       }
     }
-
-    const STOREFRONT_API_KEY = "";
     const DEFAULT_ZOOMS = { Cards: 1.0, Coins: 2.2, Comics: 1.0, Stamps: 2.0, Anything: 1.0 };
     let zoomPrefs = Object.assign({}, DEFAULT_ZOOMS);
     try {
@@ -436,9 +443,9 @@
 
     let currentMode = "Cards";
     let sideIdx = 0;
-    let capturedBlobs = new Array();
+    let capturedBlobs = [];
     let isProcessing = false;
-    let scanHistory = new Array();
+    let scanHistory = [];
     try {
       const savedHist = JSON.parse(localStorage.getItem("benchscan_history") || "null");
       if (Array.isArray(savedHist)) scanHistory = savedHist;
@@ -449,6 +456,7 @@
     const snapBtn = document.getElementById("snapBtn");
     const frontOnlyBtn = document.getElementById("frontOnlyBtn");
     const statusEl = document.getElementById("status");
+
     function escapeHtml(str) {
       return String(str || "")
         .replace(/&/g, "&amp;")
@@ -456,10 +464,6 @@
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;")
         .replace(/'/g, "&#39;");
-    }
-
-    function openApiPortal() {
-      window.open("https://google.com", "_blank");
     }
 
     async function startCamera() {
@@ -483,26 +487,6 @@
           statusEl.textContent = "Camera blocked or not found: " + (err2.message || "Check browser camera permissions");
         }
       }
-    }
-
-    function saveKey() {
-      const input = document.getElementById("apiKeyInput");
-      const k = input ? input.value.trim() : "";
-      if (!k) return alert("Enter a valid Gemini API key.");
-      try {
-        localStorage.setItem("benchscan_api_key", k);
-      } catch (e) {}
-      window._tempApiKey = k;
-      statusEl.textContent = "API Key saved on device!";
-      alert("API Key saved!");
-    }
-
-    function getApiKey() {
-      let saved = "";
-      try { saved = localStorage.getItem("benchscan_api_key") || ""; } catch (e) {}
-      const inputVal = (document.getElementById("apiKeyInput") && document.getElementById("apiKeyInput").value) || "";
-      const raw = STOREFRONT_API_KEY || saved || window._tempApiKey || inputVal || "";
-      return raw.replace(/[^A-Za-z0-9_.\-]/g, "");
     }
 
     function applyZoomUI(z) {
@@ -605,7 +589,7 @@
     function resetItem() {
       if (isProcessing) return;
       sideIdx = 0;
-      capturedBlobs = new Array();
+      capturedBlobs = [];
       frontOnlyBtn.style.display = "none";
       snapBtn.style.background = "#2563eb";
 
@@ -667,16 +651,16 @@
         if (res.status === 403 && json.error === "FREE_LIMIT_REACHED") {
           if (userProfile) userProfile.scans_this_month = FREE_SCAN_LIMIT;
           updateSubscriptionUI();
-          if (confirm(json.message + "\n\nUpgrade to BenchScan Pro now?")) {
-            redirectToStripeCheckout();
-          }
+          openAuthModal(true);
           return;
         }
 
         if (!res.ok) throw new Error((json.error && (json.error.message || json.error)) || "AI scan error");
 
-        if (typeof json.scans_used === "number" && userProfile) {
+        if (typeof json.scans_used === "number") {
+          if (!userProfile) userProfile = { id: currentUser.id, email: currentUser.email, is_pro: false, scans_this_month: 0 };
           userProfile.scans_this_month = json.scans_used;
+          if (typeof json.is_pro === "boolean") userProfile.is_pro = json.is_pro;
           updateSubscriptionUI();
         }
 
@@ -726,11 +710,9 @@
 
     function parseValueRange(str) {
       const matches = String(str || "").match(/\d+(?:,\d{3})*(?:\.\d+)?/g);
-      if (!matches || matches.length === 0) {
-        return new Array(0, 0);
-      }
+      if (!matches || matches.length === 0) return;
       const nums = matches.map(function(n) { return parseFloat(n.replace(/,/g, "")) || 0; });
-      return new Array(Math.min.apply(null, nums), Math.max.apply(null, nums));
+      return [Math.min.apply(null, nums), Math.max.apply(null, nums)];
     }
 
     function renderHistory() {
@@ -772,9 +754,10 @@
           : "Session Est. Total: $" + lowSum.toFixed(2) + " – $" + highSum.toFixed(2);
       }
     }
+
     function clearHistory() {
       if (!confirm("Clear all scanned items from this mobile session?")) return;
-      scanHistory = new Array();
+      scanHistory = [];
       try { localStorage.removeItem("benchscan_history"); } catch (e) {}
       renderHistory();
     }
@@ -820,17 +803,8 @@
     }
 
     async function initApp() {
+      try { localStorage.removeItem("benchscan_api_key"); } catch (e) {}
       startCamera();
-
-      if (STOREFRONT_API_KEY.trim()) {
-        document.getElementById("keyBar").style.display = "none";
-        document.getElementById("storefrontBadge").style.display = "inline";
-      } else {
-        try {
-          document.getElementById("apiKeyInput").value = localStorage.getItem("benchscan_api_key") || "";
-        } catch (e) {}
-      }
-
       applyZoomUI(zoomPrefs[currentMode] || 1.0);
       renderHistory();
 
@@ -846,7 +820,7 @@
       updateSubscriptionUI();
 
       if (!currentUser && new URLSearchParams(window.location.search).get("auth") === "1") {
-        openAuthModal();
+        openAuthModal(false);
       }
     }
 
