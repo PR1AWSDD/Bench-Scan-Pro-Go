@@ -388,7 +388,7 @@
 
     function redirectToStripeCheckout() {
       if (!currentUser) return openAuthModal();
-      if (STRIPE_PAYMENT_LINK.indexOf("https://stripe.com") !== 0) {
+      if (STRIPE_PAYMENT_LINK.indexOf("https://buy.stripe.com") !== 0) {
         alert("Stripe Payment Link is not configured yet.");
         return;
       }
@@ -402,15 +402,16 @@
         return false;
       }
       if (userProfile && userProfile.is_pro) return true;
-	  const currentCount = Number((userProfile && userProfile.scans_this_month) || 0);
+
+      const currentCount = Number((userProfile && userProfile.scans_this_month) || 0);
       if (currentCount >= FREE_SCAN_LIMIT) {
-        if (confirm("You've used all 15 free trial scans! Upgrade to BenchScan Pro for unlimited scans?")) {
+        if (confirm("You've used all 15 free lifetime scans! Upgrade to BenchScan Pro for unlimited scans?")) {
           redirectToStripeCheckout();
         }
         return false;
       }
       return true;
-}
+    }
 
       const nextCount = ((userProfile && userProfile.scans_this_month) || 0) + 1;
       try {
