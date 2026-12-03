@@ -651,12 +651,6 @@
     }
 
     async function runGeminiAnalysis() {
-      const apiKey = getApiKey().trim();
-      if (!apiKey) {
-        alert("Please paste your Gemini API Key or tap 'Get Free Key ↗' first.");
-        return;
-      }
-
       if (!(await canUserScan())) return;
 
       isProcessing = true;
@@ -671,21 +665,13 @@
           parts.push({ inline_data: { mime_type: "image/jpeg", data: dataUrl.split(",")[1] } });
         });
 
-        const isVertexExpressKey = apiKey.indexOf("AQ.") === 0;
-        const url = isVertexExpressKey
-          ? "https://googleapis.com" + encodeURIComponent(apiKey)
-          : "https://googleapis.com" + encodeURIComponent(apiKey);
-
-        const res = await fetch(url, {
+        const res = await fetch(SUPABASE_URL + "/functions/v1/scan-item", {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            contents: [{ role: "user", parts: parts }]
-          })
+          headers: sbHeaders(accessToken),
+          body: JSON.stringify({ parts: parts })
         });
-
         const json = await res.json();
-        if (!res.ok) throw new Error((json.error && json.error.message) || "Gemini API error");
+        if (!res.ok) throw new Error((json.error && (json.error.message || json.error)) || "AI scan error");
 
         const rawText = (json.candidates && json.candidates[0] && json.candidates[0].content && json.candidates[0].content.parts && json.candidates[0].content.parts[0] && json.candidates[0].content.parts[0].text) || "{}";
         const cleaned = rawText.replace(/```json|```/gi, "").trim();
@@ -703,12 +689,7 @@
         } catch (storageErr) {}
         renderHistory();
       } catch (err) {
-        const msg = (err && err.message) || String(err);
-        if (msg.indexOf("Failed to fetch") !== -1) {
-          alert("Scan failed: Network blocked or timed out reaching Google Gemini API. Check your internet/VPN/ad-blocker and verify your Gemini API key has no extra spaces.");
-        } else {
-          alert("Scan failed: " + msg);
-        }
+        alert("Scan failed: " + ((err && err.message) || String(err)));
       } finally {
         isProcessing = false;
         snapBtn.disabled = false;
