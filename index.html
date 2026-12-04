@@ -864,9 +864,10 @@
         scanHistory.unshift(newScan);
         try {
           localStorage.setItem("benchscan_history", JSON.stringify(scanHistory));
+			await saveScanToCloud(newScan);
         } catch (storageErr) {}
         renderHistory();
-        await saveScanToCloud(newScan);
+        
       } catch (err) {
         alert("Scan failed: " + ((err && err.message) || String(err)));
       } finally {
