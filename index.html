@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="theme-color" content="#1a2744" />
-  <title>BenchScan Pro Mobile — Collectibles AI</title>
+  <title>BenchScan Pro — Collectibles AI</title>
   <link id="favicon" rel="icon" type="image/png" />
   <script>
     (function () {
@@ -87,21 +87,21 @@
     .mode-btn { background: #e0f2fe; color: #1a2744; border: 1.5px solid #bae6fd; padding: 9px 4px; border-radius: 8px; font-weight: 700; font-size: 12px; cursor: pointer; transition: all 0.15s ease; }
     .mode-btn:hover { border-color: #0ea5e9; background: #bae6fd; }
     .mode-btn.active { background: #2563eb; color: #ffffff; border-color: #0ea5e9; box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25); }
-    .cam-wrap { position: relative; width: calc(100% - 24px); max-width: 520px; aspect-ratio: 4 / 3; margin: 8px auto; background: #0f172a; border-radius: 14px; overflow: hidden; border: 2.5px solid #bae6fd; box-shadow: 0 4px 14px rgba(26, 39, 68, 0.08); }
-    video { width: 100%; height: 100%; object-fit: cover; transform-origin: center center; }
+    .cam-wrap { position: relative; width: calc(100% - 24px); max-width: 520px; aspect-ratio: 3 / 4; margin: 8px auto; background: #0f172a; border-radius: 14px; overflow: hidden; border: 2.5px solid #bae6fd; box-shadow: 0 4px 14px rgba(26, 39, 68, 0.08); }
+    video { width: 100%; height: 100%; object-fit: cover; transform-origin: center center; display: block; }
     .guide-overlay { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; }
     .guide-box { border: 2.5px solid #38bdf8; box-shadow: 0 0 0 9999px rgba(26, 39, 68, 0.42); transition: all 0.2s ease; }
-    .guide-Cards { width: 52%; height: 82%; border-radius: 8px; }
-    .guide-Coins { width: 58%; aspect-ratio: 1 / 1; border-radius: 50%; }
-    .guide-Comics { width: 58%; height: 88%; border-radius: 6px; }
-    .guide-Stamps { width: 54%; aspect-ratio: 1 / 1; border-radius: 6px; }
-    .guide-Anything { width: 78%; height: 76%; border-radius: 12px; }
+    .guide-Cards { width: 66%; height: 74%; border-radius: 10px; }
+    .guide-Coins { width: 66%; aspect-ratio: 1 / 1; border-radius: 50%; }
+    .guide-Comics { width: 72%; height: 82%; border-radius: 8px; }
+    .guide-Stamps { width: 62%; aspect-ratio: 1 / 1; border-radius: 8px; }
+    .guide-Anything { width: 82%; height: 74%; border-radius: 14px; }
     .focus-ring { position: absolute; width: 54px; height: 54px; border: 2px solid #38bdf8; border-radius: 50%; transform: translate(-50%, -50%) scale(1.2); opacity: 0; pointer-events: none; transition: transform 0.2s ease, opacity 0.25s ease; box-shadow: 0 0 10px rgba(56, 189, 248, 0.5); }
     .focus-ring.active { opacity: 1; transform: translate(-50%, -50%) scale(1); }
 
-    .zoom-bar { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 8px 14px; max-width: 520px; margin: 0 auto; color: #1a2744; font-weight: 700; font-size: 13px; }
+    .zoom-bar { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 6px 14px; max-width: 520px; margin: 0 auto; color: #1a2744; font-weight: 700; font-size: 13px; }
     .zoom-bar input[type="range"] { flex: 1; accent-color: #2563eb; }
-    .zoom-val { color: #2563eb; font-weight: 800; font-size: 13px; min-width: 38px; text-align: right; }
+    .zoom-val { color: #2563eb; font-weight: 800; font-size: 13px; min-width: 44px; text-align: right; }
 
     .controls { display: flex; gap: 8px; padding: 6px 12px; max-width: 520px; margin: 0 auto; }
     .snap-main { flex: 2; padding: 14px 10px; font-size: 15px; border-radius: 10px; background: #2563eb; box-shadow: 0 3px 10px rgba(37, 99, 235, 0.25); }
@@ -120,7 +120,7 @@
     .scan-info { flex: 1; min-width: 0; }
     .scan-title { font-weight: 800; font-size: 14px; color: #0a0a0a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .scan-meta { font-size: 12px; color: #475569; margin-top: 2px; }
-    .scan-bottom { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; }
+    .scan-bottom { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; gap: 6px; }
     .scan-price { color: #2563eb; font-weight: 800; font-size: 13px; }
     .disclaimer { text-align: center; color: #64748b; font-size: 11px; padding: 16px 12px; max-width: 520px; margin: 0 auto; }
   </style>
@@ -128,7 +128,7 @@
 <body>
   <header>
     <div class="top-row">
-      <div class="brand">BenchScan Pro Mobile</div>
+      <div class="brand">BenchScan Pro</div>
       <div style="display:flex; align-items:center; gap:8px;">
         <button id="plan-badge" type="button" onclick="openAuthModal()"
           style="background:#2563eb; color:#ffffff; border:1px solid #38bdf8; border-radius:999px; padding:5px 12px; font-size:12px; font-weight:700; cursor:pointer;">
@@ -162,9 +162,9 @@
   </div>
 
   <div id="macroBar" class="zoom-bar" style="display:none; padding-top:0;">
-    <span style="font-size:12px; font-weight:700; color:#1a2744;">Macro</span>
-    <input type="range" id="macroSlider" min="0" max="1" step="0.01" value="0.15" oninput="onMacroFocusInput(this.value)" />
-    <button id="macroLensBtn" class="btn btn-dark" onclick="toggleMacroCamera()">Switch Lens</button>
+    <span style="font-size:12px; font-weight:700; color:#1a2744;">Focus</span>
+    <input type="range" id="macroSlider" min="0" max="1" step="0.02" value="0.15" oninput="onMacroFocusInput(this.value)" />
+    <button id="macroLensBtn" class="btn btn-dark" onclick="toggleMacroCamera()">Macro Lens: OFF</button>
   </div>
 
   <div class="controls">
@@ -187,9 +187,9 @@
   <div id="historyList" class="history"></div>
   <div class="disclaimer">Disclaimer: Grades and dollar values are AI estimates for reference only, not professional appraisals.</div>
   <canvas id="captureCanvas" style="display:none;"></canvas>
-  <div id="auth-modal" style="display:none; position:fixed; inset:0; z-index:50; background:rgba(26,39,68,0.75); backdrop-filter:blur(4px); align-items:center; justify-content:center; padding:16px;">
-    <div style="width:100%; max-width:400px; border-radius:16px; background:#f8fafc; border:2px solid #bae6fd; padding:24px; color:#0a0a0a; box-shadow:0 20px 40px rgba(0,0,0,0.25);">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+  <div id="auth-modal" style="display:none; position:fixed; inset:0; z-index:50; background:rgba(26,39,68,0.75); backdrop-filter:blur(4px); align-items:center; justify-content:center; padding:16px; overflow-y:auto;">
+    <div style="width:100%; max-width:410px; border-radius:16px; background:#f8fafc; border:2px solid #bae6fd; padding:22px; color:#0a0a0a; box-shadow:0 20px 40px rgba(0,0,0,0.25); margin:auto;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
         <span id="modal-pill" style="font-family:monospace; font-size:11px; font-weight:800; letter-spacing:1px; padding:4px 10px; border-radius:999px; background:#e0f2fe; color:#2563eb;">
           BENCHSCAN PRO VAULT
         </span>
@@ -197,7 +197,7 @@
       </div>
 
       <h2 id="auth-title" style="font-size:20px; font-weight:800; color:#1a2744; margin-bottom:4px;">Sign in to Your Vault</h2>
-      <p id="auth-subtitle" style="font-size:13px; color:#475569; margin-bottom:16px;">Sync your cards &amp; coins across devices.</p>
+      <p id="auth-subtitle" style="font-size:13px; color:#475569; margin-bottom:14px;">Sync your cards &amp; coins across devices.</p>
 
       <form id="auth-form" onsubmit="handleEmailAuth(event)" style="display:flex; flex-direction:column; gap:10px;">
         <input id="auth-email" type="email" required placeholder="collector@example.com"
@@ -212,19 +212,55 @@
           Continue to Scanner
         </button>
       </form>
-
       <div id="account-panel" style="display:none; flex-direction:column; gap:12px;">
-        <div id="limit-banner" style="display:none; background:#fef2f2; border:1.5px solid #fecaca; border-radius:10px; padding:12px; font-size:13px; color:#991b1b; font-weight:600;">
-          You have used all 15 free scans! Upgrade to BenchScan Pro to unlock unlimited AI scans.
+        <div id="limit-banner" style="display:none; background:#fef2f2; border:1.5px solid #fecaca; border-radius:10px; padding:10px; font-size:12px; color:#991b1b; font-weight:600;">
+          Free trial limit reached! Subscribe to unlock unlimited scans for your favorite collectibles.
         </div>
-        <div style="background:#e0f2fe; border:1px solid #bae6fd; border-radius:10px; padding:12px; font-size:13px; color:#1a2744;">
+        <div style="background:#e0f2fe; border:1px solid #bae6fd; border-radius:10px; padding:10px 12px; font-size:12px; color:#1a2744;">
           <div><strong>Account:</strong> <span id="account-email"></span></div>
           <div style="margin-top:4px;"><strong>Plan Status:</strong> <span id="account-plan"></span></div>
         </div>
-        <button type="button" id="upgrade-now-btn" onclick="redirectToStripeCheckout()"
-          style="width:100%; border-radius:8px; background:#16a34a; border:none; padding:12px; font-size:14px; font-weight:800; color:#ffffff; cursor:pointer; box-shadow:0 4px 12px rgba(22,163,74,0.25);">
-          Upgrade to BenchScan Pro (Unlimited Scans) ↗
-        </button>
+
+        <div id="plan-builder" style="background:#ffffff; border:1.5px solid #bae6fd; border-radius:10px; padding:12px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <span style="font-size:12px; font-weight:800; color:#1a2744;">BUILD YOUR MONTHLY PLAN</span>
+            <button type="button" onclick="selectAllFeatures()" style="background:none; border:none; color:#2563eb; font-size:11px; font-weight:800; cursor:pointer;">
+              Select All 5 ($20/mo)
+            </button>
+          </div>
+
+          <div id="feature-checkboxes" style="display:flex; flex-direction:column; gap:6px; font-size:13px;">
+            <label style="display:flex; justify-content:space-between; align-items:center; padding:6px 8px; border-radius:6px; background:#f8fafc; cursor:pointer;">
+              <span><input type="checkbox" class="feat-cb" value="Cards" data-price="5" onchange="recalcPlanTotal()" checked /> <strong>Cards</strong></span>
+              <span style="font-weight:700; color:#2563eb;">$5/mo</span>
+            </label>
+            <label style="display:flex; justify-content:space-between; align-items:center; padding:6px 8px; border-radius:6px; background:#f8fafc; cursor:pointer;">
+              <span><input type="checkbox" class="feat-cb" value="Coins" data-price="5" onchange="recalcPlanTotal()" /> <strong>Coins</strong></span>
+              <span style="font-weight:700; color:#2563eb;">$5/mo</span>
+            </label>
+            <label style="display:flex; justify-content:space-between; align-items:center; padding:6px 8px; border-radius:6px; background:#f8fafc; cursor:pointer;">
+              <span><input type="checkbox" class="feat-cb" value="Comics" data-price="5" onchange="recalcPlanTotal()" /> <strong>Comics</strong></span>
+              <span style="font-weight:700; color:#2563eb;">$5/mo</span>
+            </label>
+            <label style="display:flex; justify-content:space-between; align-items:center; padding:6px 8px; border-radius:6px; background:#f8fafc; cursor:pointer;">
+              <span><input type="checkbox" class="feat-cb" value="Stamps" data-price="3" onchange="recalcPlanTotal()" /> <strong>Stamps</strong></span>
+              <span style="font-weight:700; color:#2563eb;">$3/mo</span>
+            </label>
+            <label style="display:flex; justify-content:space-between; align-items:center; padding:6px 8px; border-radius:6px; background:#f8fafc; cursor:pointer;">
+              <span><input type="checkbox" class="feat-cb" value="Anything" data-price="5" onchange="recalcPlanTotal()" /> <strong>Anything (Lens)</strong></span>
+              <span style="font-weight:700; color:#2563eb;">$5/mo</span>
+            </label>
+          </div>
+
+          <div id="bundle-badge" style="display:none; margin-top:8px; background:#dcfce7; color:#166534; font-size:11px; font-weight:800; padding:5px 8px; border-radius:6px; text-align:center;">
+            ALL-5 BUNDLE DISCOUNT APPLIED — YOU SAVE $3/MO!
+          </div>
+
+          <button type="button" id="upgrade-now-btn" onclick="redirectToStripeCheckout()"
+            style="width:100%; margin-top:10px; border-radius:8px; background:#16a34a; border:none; padding:12px; font-size:14px; font-weight:800; color:#ffffff; cursor:pointer; box-shadow:0 4px 12px rgba(22,163,74,0.25);">
+            Subscribe (1 feature) — $5/mo ↗
+          </button>
+        </div>
       </div>
 
       <div style="margin-top:14px; display:flex; justify-content:space-between; align-items:center; font-size:12px;">
@@ -238,10 +274,8 @@
     </div>
   </div>
   <script>
-    const SUPABASE_URL = "https://gfmamwrdqvskucnrmzzi.supabase.co";
+    const SUPABASE_URL = "https://supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_qGqHGl3lpR0QdwAkCmUWxQ_iZRkt5u1";
-    // Paste your Stripe Payment Link URL here (e.g. "https://stripe.com...")
-    const STRIPE_PAYMENT_LINK = "https://buy.stripe.com/00w3cvgDS7cVdYE21qgMw01";
     const FREE_SCAN_LIMIT = 15;
 
     let currentUser = null;
@@ -260,13 +294,14 @@
 
     function openAuthModal(showLimitPaywall) {
       updateSubscriptionUI();
+      recalcPlanTotal();
       const limitBanner = document.getElementById("limit-banner");
       const authTitle = document.getElementById("auth-title");
       const authSubtitle = document.getElementById("auth-subtitle");
       if (showLimitPaywall && currentUser) {
         if (limitBanner) limitBanner.style.display = "block";
-        if (authTitle) authTitle.textContent = "Upgrade to BenchScan Pro";
-        if (authSubtitle) authSubtitle.textContent = "Continue scanning cards, coins, comics & collectibles without limits.";
+        if (authTitle) authTitle.textContent = "Upgrade Your Collector Plan";
+        if (authSubtitle) authSubtitle.textContent = "Choose any combination of scanners or unlock all 5 for $20/mo.";
       } else {
         if (limitBanner) limitBanner.style.display = "none";
         if (authSubtitle) authSubtitle.textContent = "Sync your cards & coins across devices.";
@@ -287,6 +322,31 @@
       document.getElementById("auth-toggle-btn").textContent = isSignUpMode ? "Already have an account? Sign in" : "Need an account? Sign up free";
       document.getElementById("auth-error").style.display = "none";
     }
+    async function refreshSupabaseSession() {
+      try {
+        const saved = JSON.parse(localStorage.getItem("benchscan_session") || "null");
+        if (!saved || !saved.refresh_token) return false;
+        const res = await fetch(SUPABASE_URL + "/auth/v1/token?grant_type=refresh_token", {
+          method: "POST",
+          headers: sbHeaders(),
+          body: JSON.stringify({ refresh_token: saved.refresh_token })
+        });
+        if (!res.ok) return false;
+        const data = await res.json();
+        if (data.access_token && data.user) {
+          currentUser = data.user;
+          accessToken = data.access_token;
+          localStorage.setItem("benchscan_session", JSON.stringify({
+            user: data.user,
+            access_token: data.access_token,
+            refresh_token: data.refresh_token || saved.refresh_token
+          }));
+          return true;
+        }
+      } catch (e) {}
+      return false;
+    }
+
     async function handleEmailAuth(e) {
       e.preventDefault();
       const email = document.getElementById("auth-email").value.trim();
@@ -317,6 +377,7 @@
 
         const user = data.user || (data.session && data.session.user);
         const token = data.access_token || (data.session && data.session.access_token);
+        const refreshTok = data.refresh_token || (data.session && data.session.refresh_token);
 
         if (user && !token) {
           errBox.style.color = "#16a34a";
@@ -329,10 +390,14 @@
           currentUser = user;
           accessToken = token;
           try {
-            localStorage.setItem("benchscan_session", JSON.stringify({ user: user, access_token: token }));
+            localStorage.setItem("benchscan_session", JSON.stringify({
+              user: user,
+              access_token: token,
+              refresh_token: refreshTok || ""
+            }));
           } catch (err) {}
           await loadOrCreateProfile(currentUser);
-		  await loadCloudScans();
+          await loadCloudScans();
           updateSubscriptionUI();
           closeAuthModal();
         }
@@ -355,10 +420,16 @@
     }
     async function loadOrCreateProfile(user) {
       try {
-        const getRes = await fetch(
+        let getRes = await fetch(
           SUPABASE_URL + "/rest/v1/profiles?id=eq." + encodeURIComponent(user.id) + "&select=*",
           { headers: sbHeaders(accessToken) }
         );
+        if (getRes.status === 401 && (await refreshSupabaseSession())) {
+          getRes = await fetch(
+            SUPABASE_URL + "/rest/v1/profiles?id=eq." + encodeURIComponent(user.id) + "&select=*",
+            { headers: sbHeaders(accessToken) }
+          );
+        }
         if (getRes.status === 401) {
           await signOutUser();
           return;
@@ -372,22 +443,28 @@
         const insRes = await fetch(SUPABASE_URL + "/rest/v1/profiles", {
           method: "POST",
           headers: Object.assign({}, sbHeaders(accessToken), { "Prefer": "return=representation" }),
-          body: JSON.stringify({ id: user.id, email: user.email, is_pro: false, scans_this_month: 0 })
+          body: JSON.stringify({ id: user.id, email: user.email, is_pro: false, scans_this_month: 0, unlocked_modes: [] })
         });
         const created = await insRes.json();
-        userProfile = (Array.isArray(created) && created[0]) || { id: user.id, email: user.email, is_pro: false, scans_this_month: 0 };
+        userProfile = (Array.isArray(created) && created[0]) || { id: user.id, email: user.email, is_pro: false, scans_this_month: 0, unlocked_modes: [] };
       } catch (err) {
-        userProfile = { id: user.id, email: user.email, is_pro: false, scans_this_month: 0 };
+        userProfile = { id: user.id, email: user.email, is_pro: false, scans_this_month: 0, unlocked_modes: [] };
       }
     }
-	
-	async function loadCloudScans() {
+
+    async function loadCloudScans() {
       if (!currentUser || !accessToken) return;
       try {
-        const res = await fetch(
+        let res = await fetch(
           SUPABASE_URL + "/rest/v1/scans?user_id=eq." + encodeURIComponent(currentUser.id) + "&order=created_at.desc&limit=100",
           { headers: sbHeaders(accessToken) }
         );
+        if (res.status === 401 && (await refreshSupabaseSession())) {
+          res = await fetch(
+            SUPABASE_URL + "/rest/v1/scans?user_id=eq." + encodeURIComponent(currentUser.id) + "&order=created_at.desc&limit=100",
+            { headers: sbHeaders(accessToken) }
+          );
+        }
         if (!res.ok) return;
         const rows = await res.json();
         if (Array.isArray(rows)) {
@@ -411,18 +488,27 @@
 
     async function saveScanToCloud(item) {
       if (!currentUser || !accessToken) return;
+      const payload = JSON.stringify({
+        user_id: currentUser.id,
+        mode: item.mode,
+        data: item.data,
+        thumb1: item.thumb1 || "",
+        thumb2: item.thumb2 || ""
+      });
       try {
-        const res = await fetch(SUPABASE_URL + "/rest/v1/scans", {
+        let res = await fetch(SUPABASE_URL + "/rest/v1/scans", {
           method: "POST",
           headers: Object.assign({}, sbHeaders(accessToken), { "Prefer": "return=representation" }),
-          body: JSON.stringify({
-            user_id: currentUser.id,
-            mode: item.mode,
-            data: item.data,
-            thumb1: item.thumb1 || "",
-            thumb2: item.thumb2 || ""
-          })
+          body: payload
         });
+        if (res.status === 401 && (await refreshSupabaseSession())) {
+          res = await fetch(SUPABASE_URL + "/rest/v1/scans", {
+            method: "POST",
+            headers: Object.assign({}, sbHeaders(accessToken), { "Prefer": "return=representation" }),
+            body: payload
+          });
+        }
+        if (!res.ok) return;
         const inserted = await res.json();
         if (Array.isArray(inserted) && inserted[0]) {
           item.id = inserted[0].id;
@@ -439,16 +525,59 @@
         );
       } catch (e) {}
     }
-	
-    function redirectToStripeCheckout() {
-      if (!currentUser) return openAuthModal(false);
-      if (!STRIPE_PAYMENT_LINK || STRIPE_PAYMENT_LINK.indexOf("https://") !== 0) {
-        alert("Paste your Stripe Payment Link URL (https://stripe.com...) into STRIPE_PAYMENT_LINK in index.html.");
-        return;
+    function selectAllFeatures() {
+      document.querySelectorAll(".feat-cb").forEach(function(cb) { cb.checked = true; });
+      recalcPlanTotal();
+    }
+
+    function recalcPlanTotal() {
+      const checked = Array.from(document.querySelectorAll(".feat-cb:checked"));
+      const rawSum = checked.reduce(function(acc, cb) { return acc + Number(cb.dataset.price || 0); }, 0);
+      const isAllFive = checked.length === 5;
+      const finalTotal = isAllFive ? 20 : rawSum;
+
+      const badge = document.getElementById("bundle-badge");
+      if (badge) badge.style.display = isAllFive ? "block" : "none";
+
+      const btn = document.getElementById("upgrade-now-btn");
+      if (btn) {
+        btn.disabled = checked.length === 0;
+        btn.textContent = checked.length === 0
+          ? "Select at least 1 feature"
+          : "Subscribe (" + checked.length + (checked.length === 1 ? " feature" : " features") + ") — $" + finalTotal + "/mo ↗";
       }
-      const sep = STRIPE_PAYMENT_LINK.indexOf("?") === -1 ? "?" : "&";
-      const checkoutUrl = STRIPE_PAYMENT_LINK + sep + "client_reference_id=" + encodeURIComponent(currentUser.id) + "&prefilled_email=" + encodeURIComponent(currentUser.email);
-      window.open(checkoutUrl, "_blank");
+    }
+
+    async function redirectToStripeCheckout() {
+      if (!currentUser) return openAuthModal(false);
+      const selectedModes = Array.from(document.querySelectorAll(".feat-cb:checked")).map(function(cb) { return cb.value; });
+      if (!selectedModes.length) return alert("Select at least one feature to subscribe.");
+
+      const btn = document.getElementById("upgrade-now-btn");
+      btn.disabled = true;
+      btn.textContent = "Opening Stripe Checkout...";
+
+      try {
+        const cleanReturnUrl = window.location.origin + window.location.pathname;
+        let res = await fetch(SUPABASE_URL + "/functions/v1/create-checkout", {
+          method: "POST",
+          headers: sbHeaders(accessToken),
+          body: JSON.stringify({ modes: selectedModes, returnUrl: cleanReturnUrl })
+        });
+        if (res.status === 401 && (await refreshSupabaseSession())) {
+          res = await fetch(SUPABASE_URL + "/functions/v1/create-checkout", {
+            method: "POST",
+            headers: sbHeaders(accessToken),
+            body: JSON.stringify({ modes: selectedModes, returnUrl: cleanReturnUrl })
+          });
+        }
+        const data = await res.json();
+        if (!res.ok || !data.url) throw new Error(data.error || "Could not start checkout.");
+        window.location.href = data.url;
+      } catch (err) {
+        alert("Checkout error: " + (err.message || err));
+        recalcPlanTotal();
+      }
     }
 
     async function canUserScan() {
@@ -456,8 +585,10 @@
         openAuthModal(false);
         return false;
       }
-      if (userProfile && userProfile.is_pro) return true;
-
+      const unlocked = (userProfile && Array.isArray(userProfile.unlocked_modes)) ? userProfile.unlocked_modes : [];
+      if ((userProfile && userProfile.is_pro) || unlocked.includes(currentMode)) {
+        return true;
+      }
       const currentCount = Number((userProfile && userProfile.scans_this_month) || 0);
       if (currentCount >= FREE_SCAN_LIMIT) {
         openAuthModal(true);
@@ -473,20 +604,36 @@
       const authForm = document.getElementById("auth-form");
       const accountPanel = document.getElementById("account-panel");
       const authTitle = document.getElementById("auth-title");
+      const planBuilder = document.getElementById("plan-builder");
 
       if (signoutBtn) signoutBtn.style.display = currentUser ? "inline-block" : "none";
       if (toggleBtn) toggleBtn.style.display = currentUser ? "none" : "inline-block";
       if (authForm) authForm.style.display = currentUser ? "none" : "flex";
       if (accountPanel) accountPanel.style.display = currentUser ? "flex" : "none";
 
+      const unlocked = (userProfile && Array.isArray(userProfile.unlocked_modes)) ? userProfile.unlocked_modes : [];
+
       if (currentUser) {
         if (authTitle) authTitle.textContent = "Your Collector Vault";
         document.getElementById("account-email").textContent = currentUser.email || "";
-        document.getElementById("account-plan").textContent = (userProfile && userProfile.is_pro)
-          ? "PRO // Unlimited Scans"
-          : "FREE (" + ((userProfile && userProfile.scans_this_month) || 0) + "/" + FREE_SCAN_LIMIT + " scans used)";
-        const upgradeBtn = document.getElementById("upgrade-now-btn");
-        if (upgradeBtn) upgradeBtn.style.display = (userProfile && userProfile.is_pro) ? "none" : "block";
+
+        document.querySelectorAll(".feat-cb").forEach(function(cb) {
+          if (unlocked.includes(cb.value) || (userProfile && userProfile.is_pro)) {
+            cb.checked = true;
+          }
+        });
+        recalcPlanTotal();
+
+        if (userProfile && userProfile.is_pro) {
+          document.getElementById("account-plan").textContent = "ALL-ACCESS PRO (All 5 Features Unlimited)";
+          if (planBuilder) planBuilder.style.display = "none";
+        } else if (unlocked.length > 0) {
+          document.getElementById("account-plan").textContent = "SUBSCRIBED: " + unlocked.join(", ") + " (" + ((userProfile && userProfile.scans_this_month) || 0) + "/" + FREE_SCAN_LIMIT + " trial scans used on other modes)";
+          if (planBuilder) planBuilder.style.display = "block";
+        } else {
+          document.getElementById("account-plan").textContent = "FREE (" + ((userProfile && userProfile.scans_this_month) || 0) + "/" + FREE_SCAN_LIMIT + " scans used)";
+          if (planBuilder) planBuilder.style.display = "block";
+        }
       } else {
         if (authTitle) authTitle.textContent = isSignUpMode ? "Create Free Collector Account" : "Sign in to Your Vault";
       }
@@ -495,7 +642,9 @@
       if (!currentUser) {
         badge.textContent = "Sign In";
       } else if (userProfile && userProfile.is_pro) {
-        badge.textContent = "PRO // UNLIMITED";
+        badge.textContent = "PRO // ALL 5";
+      } else if (unlocked.length > 0) {
+        badge.textContent = "PRO (" + unlocked.length + "/5)";
       } else {
         badge.textContent = "FREE (" + ((userProfile && userProfile.scans_this_month) || 0) + "/" + FREE_SCAN_LIMIT + ")";
       }
@@ -517,9 +666,10 @@
       if (Array.isArray(savedHist)) scanHistory = savedHist;
     } catch (e) {}
 
-    let rearVideoDevices = [];
-    let currentRearIdx = 0;
-    let isMacroLensActive = false;
+    let currentStream = null;
+    let currentVideoTrack = null;
+    let availableCameras = [];
+    let isMacroCameraActive = false;
 
     const video = document.getElementById("video");
     const canvas = document.getElementById("captureCanvas");
@@ -536,134 +686,130 @@
         .replace(/'/g, "&#39;");
     }
 
-    async function refreshRearCameras() {
-      if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return;
+    async function refreshCameraDevices() {
       try {
         const devices = await navigator.mediaDevices.enumerateDevices();
-        const videos = devices.filter(function(d) { return d.kind === "videoinput"; });
-        const rears = videos.filter(function(d) {
-          const lbl = (d.label || "").toLowerCase();
-          return lbl.includes("back") || lbl.includes("rear") || lbl.includes("environment") || lbl.includes("macro") || lbl.includes("ultra");
-        });
-        rearVideoDevices = rears.length > 0 ? rears : videos;
-      } catch (e) {}
+        availableCameras = devices.filter(function(d) { return d.kind === "videoinput"; });
+      } catch (e) {
+        availableCameras = [];
+      }
     }
 
+    function findMacroCameraId() {
+      if (!availableCameras || availableCameras.length < 2) return null;
+      const macroCam = availableCameras.find(function(c) {
+        return /macro|ultra|0\.5|wide|lens 2|camera2 2/i.test(c.label || "");
+      });
+      return macroCam ? macroCam.deviceId : null;
+    }
+
+    function updateMacroControlsUI() {
+      const bar = document.getElementById("macroBar");
+      const slider = document.getElementById("macroSlider");
+      const btn = document.getElementById("macroLensBtn");
+      if (!bar) return;
+
+      const isCloseUpMode = (currentMode === "Coins" || currentMode === "Stamps");
+      bar.style.display = isCloseUpMode ? "flex" : "none";
+
+      if (btn) {
+        btn.style.display = findMacroCameraId() ? "inline-block" : "none";
+        btn.textContent = isMacroCameraActive ? "Macro Lens: ON" : "Macro Lens: OFF";
+      }
+
+      if (slider && currentVideoTrack && typeof currentVideoTrack.getCapabilities === "function") {
+        const caps = currentVideoTrack.getCapabilities();
+        if (caps && caps.focusDistance && typeof caps.focusDistance.min === "number") {
+          slider.style.display = "block";
+          slider.min = caps.focusDistance.min;
+          slider.max = caps.focusDistance.max;
+          slider.step = caps.focusDistance.step || 0.01;
+          slider.value = caps.focusDistance.min;
+        } else {
+          slider.style.display = "none";
+        }
+      }
+    }
     async function toggleMacroCamera() {
-      await refreshRearCameras();
-      if (rearVideoDevices.length <= 1) {
-        statusEl.textContent = "Only 1 rear lens exposed by browser—use Macro slider or tap coin to focus.";
-        return;
-      }
-      isMacroLensActive = !isMacroLensActive;
-      let targetIdx = (currentRearIdx + 1) % rearVideoDevices.length;
-      if (isMacroLensActive) {
-        const macroIdx = rearVideoDevices.findIndex(function(d) {
-          const lbl = (d.label || "").toLowerCase();
-          return lbl.includes("macro") || lbl.includes("ultra") || lbl.includes("0.5");
-        });
-        if (macroIdx !== -1) targetIdx = macroIdx;
-      }
-      currentRearIdx = targetIdx;
-      await startCamera(rearVideoDevices[currentRearIdx].deviceId);
-      statusEl.textContent = isMacroLensActive
-        ? "Macro / Secondary Lens active! Hold coin 2–4 inches away."
-        : "Primary Rear Lens active.";
+      isMacroCameraActive = !isMacroCameraActive;
+      const macroId = isMacroCameraActive ? findMacroCameraId() : null;
+      await startCamera(macroId);
+      updateMacroControlsUI();
+      statusEl.textContent = isMacroCameraActive
+        ? "Macro Lens Active! Hold phone 2-4 inches above coin."
+        : "Standard Lens Active.";
     }
 
     async function onMacroFocusInput(val) {
-      if (!video || !video.srcObject) return;
-      const tracks = video.srcObject.getVideoTracks();
-      if (!tracks || !tracks.length) return;
-      const track = tracks[0];
-      if (!track.getCapabilities || !track.applyConstraints) return;
+      if (!currentVideoTrack) return;
       try {
-        const caps = track.getCapabilities();
-        if (caps.focusDistance) {
-          const min = caps.focusDistance.min || 0;
-          const max = caps.focusDistance.max || 1;
-          const dist = min + (parseFloat(val) * (max - min));
-          await track.applyConstraints({
-            advanced: [{ focusMode: "manual", focusDistance: dist }]
-          });
-        }
-      } catch (e) {}
-    }
-    async function applyCoinAutofocus(point) {
-      if (!video || !video.srcObject) return;
-      const tracks = video.srcObject.getVideoTracks();
-      if (!tracks || !tracks.length) return;
-      const track = tracks[0];
-      if (!track.getCapabilities || !track.applyConstraints) return;
-
-      try {
-        const caps = track.getCapabilities();
-        const adv = {};
-        if (Array.isArray(caps.focusMode)) {
-          if (point && caps.focusMode.includes("single-shot")) {
-            adv.focusMode = "single-shot";
-          } else if (caps.focusMode.includes("continuous")) {
-            adv.focusMode = "continuous";
-          }
-        }
-        if (point && caps.pointsOfInterest) {
-          adv.pointsOfInterest = [point];
-        }
-        if (Object.keys(adv).length > 0) {
-          await track.applyConstraints({ advanced: [adv] });
-        }
+        await currentVideoTrack.applyConstraints({
+          advanced: [{ focusMode: "manual", focusDistance: parseFloat(val) }]
+        });
       } catch (e) {}
     }
 
     async function tapToFocus(e) {
+      if (!currentVideoTrack) return;
       const wrap = document.getElementById("camWrap");
       const ring = document.getElementById("focusRing");
-      if (!wrap || !ring || !video.srcObject) return;
+      if (wrap && ring) {
+        const rect = wrap.getBoundingClientRect();
+        ring.style.left = (e.clientX - rect.left) + "px";
+        ring.style.top = (e.clientY - rect.top) + "px";
+        ring.classList.add("active");
+        clearTimeout(window._focusRingTimer);
+        window._focusRingTimer = setTimeout(function() {
+          ring.classList.remove("active");
+        }, 900);
+      }
 
-      const rect = wrap.getBoundingClientRect();
-      const px = e.clientX - rect.left;
-      const py = e.clientY - rect.top;
-      const normX = Math.max(0, Math.min(1, px / rect.width));
-      const normY = Math.max(0, Math.min(1, py / rect.height));
-
-      ring.style.left = px + "px";
-      ring.style.top = py + "px";
-      ring.classList.add("active");
-      clearTimeout(window._focusRingTimer);
-      window._focusRingTimer = setTimeout(function() {
-        ring.classList.remove("active");
-      }, 900);
-
-      await applyCoinAutofocus({ x: normX, y: normY });
+      try {
+        const caps = (typeof currentVideoTrack.getCapabilities === "function") ? currentVideoTrack.getCapabilities() : {};
+        const adv = [];
+        if (caps.focusMode && caps.focusMode.includes("continuous")) {
+          adv.push({ focusMode: "continuous" });
+        } else if (caps.focusMode && caps.focusMode.includes("single-shot")) {
+          adv.push({ focusMode: "single-shot" });
+        }
+        if (adv.length > 0) {
+          await currentVideoTrack.applyConstraints({ advanced: adv });
+        }
+      } catch (err) {}
     }
 
-    async function startCamera(specificDeviceId) {
-      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        statusEl.textContent = "Camera API unavailable in this browser.";
-        return;
-      }
-      if (video.srcObject) {
-        video.srcObject.getTracks().forEach(function(t) { t.stop(); });
-      }
+    async function startCamera(preferredDeviceId) {
       try {
-        const videoConstraints = specificDeviceId
-          ? { deviceId: { exact: specificDeviceId }, width: { ideal: 1920 }, height: { ideal: 1080 } }
+        if (currentStream) {
+          currentStream.getTracks().forEach(function(t) { t.stop(); });
+        }
+        const videoConstraints = preferredDeviceId
+          ? { deviceId: { exact: preferredDeviceId }, width: { ideal: 1920 }, height: { ideal: 1080 } }
           : { facingMode: { ideal: "environment" }, width: { ideal: 1920 }, height: { ideal: 1080 } };
 
-        const stream = await navigator.mediaDevices.getUserMedia({ video: videoConstraints, audio: false });
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: videoConstraints,
+          audio: false
+        });
+        currentStream = stream;
         video.srcObject = stream;
-        await video.play();
-        await refreshRearCameras();
-        if (currentMode === "Coins") applyCoinAutofocus();
-      } catch (err1) {
-        try {
-          const fallbackStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
-          video.srcObject = fallbackStream;
-          await video.play();
-          if (currentMode === "Coins") applyCoinAutofocus();
-        } catch (err2) {
-          statusEl.textContent = "Camera blocked or not found: " + (err2.message || "Check browser camera permissions");
+        currentVideoTrack = stream.getVideoTracks()[0] || null;
+
+        await refreshCameraDevices();
+
+        if (currentVideoTrack && typeof currentVideoTrack.getCapabilities === "function") {
+          const caps = currentVideoTrack.getCapabilities();
+          const adv = [];
+          if (caps.focusMode && caps.focusMode.includes("continuous")) {
+            adv.push({ focusMode: "continuous" });
+          }
+          if (adv.length > 0) {
+            try { await currentVideoTrack.applyConstraints({ advanced: adv }); } catch (e) {}
+          }
         }
+        updateMacroControlsUI();
+      } catch (err) {
+        statusEl.textContent = "Camera blocked. Please allow camera access and reload over HTTPS.";
       }
     }
 
@@ -681,22 +827,31 @@
       applyZoomUI(z);
     }
 
-    function setMode(mode) {
+    async function setMode(mode) {
       if (isProcessing) return;
       currentMode = mode;
       document.querySelectorAll(".mode-btn").forEach(function(b) {
         b.classList.toggle("active", b.dataset.mode === mode);
       });
       document.getElementById("guideBox").className = "guide-box guide-" + mode;
-      const macroBar = document.getElementById("macroBar");
-      if (macroBar) macroBar.style.display = (mode === "Coins") ? "flex" : "none";
       applyZoomUI(zoomPrefs[mode] || 1.0);
-      if (mode === "Coins") applyCoinAutofocus();
+
+      if ((mode === "Coins" || mode === "Stamps") && !isMacroCameraActive) {
+        const macroId = findMacroCameraId();
+        if (macroId) {
+          isMacroCameraActive = true;
+          await startCamera(macroId);
+        }
+      } else if (mode !== "Coins" && mode !== "Stamps" && isMacroCameraActive) {
+        isMacroCameraActive = false;
+        await startCamera(null);
+      }
+      updateMacroControlsUI();
       resetItem();
     }
-    function captureCroppedDataUrl() {
-      const vw = video.videoWidth || 1280;
-      const vh = video.videoHeight || 720;
+    function getCroppedFrameDataUrl() {
+      const vw = video.videoWidth || 1080;
+      const vh = video.videoHeight || 1440;
       const zoom = parseFloat(document.getElementById("zoomSlider").value) || 1.0;
 
       const zw = vw / zoom;
@@ -704,11 +859,11 @@
       const zx = (vw - zw) / 2;
       const zy = (vh - zh) / 2;
 
-      let wRatio = 0.52, hRatio = 0.82;
-      if (currentMode === "Coins") { wRatio = 0.58 * (vh / vw); hRatio = 0.58; }
-      else if (currentMode === "Comics") { wRatio = 0.58; hRatio = 0.88; }
-      else if (currentMode === "Stamps") { wRatio = 0.54 * (vh / vw); hRatio = 0.54; }
-      else if (currentMode === "Anything") { wRatio = 0.78; hRatio = 0.76; }
+      let wRatio = 0.66, hRatio = 0.74;
+      if (currentMode === "Coins") { wRatio = 0.66; hRatio = 0.66 * (vw / vh); }
+      else if (currentMode === "Comics") { wRatio = 0.72; hRatio = 0.82; }
+      else if (currentMode === "Stamps") { wRatio = 0.62; hRatio = 0.62 * (vw / vh); }
+      else if (currentMode === "Anything") { wRatio = 0.82; hRatio = 0.74; }
 
       const cw = zw * wRatio;
       const ch = zh * hRatio;
@@ -722,12 +877,12 @@
 
       const ctx = canvas.getContext("2d");
       ctx.drawImage(video, cx, cy, cw, ch, 0, 0, canvas.width, canvas.height);
-      return canvas.toDataURL("image/jpeg", 0.88);
+      return canvas.toDataURL("image/jpeg", 0.86);
     }
 
     function captureSide() {
-      if (isProcessing || !video.srcObject) return;
-      const dataUrl = captureCroppedDataUrl();
+      if (isProcessing || !video.videoWidth) return;
+      const dataUrl = getCroppedFrameDataUrl();
       capturedBlobs.push(dataUrl);
 
       if (sideIdx === 0) {
@@ -822,11 +977,18 @@
           parts.push({ inline_data: { mime_type: "image/jpeg", data: dataUrl.split(",")[1] } });
         });
 
-        const res = await fetch(SUPABASE_URL + "/functions/v1/scan-item", {
+        let res = await fetch(SUPABASE_URL + "/functions/v1/scan-item", {
           method: "POST",
           headers: sbHeaders(accessToken),
           body: JSON.stringify({ parts: parts, mode: currentMode })
         });
+        if (res.status === 401 && (await refreshSupabaseSession())) {
+          res = await fetch(SUPABASE_URL + "/functions/v1/scan-item", {
+            method: "POST",
+            headers: sbHeaders(accessToken),
+            body: JSON.stringify({ parts: parts, mode: currentMode })
+          });
+        }
         const json = await res.json();
 
         if (res.status === 403 && json.error === "FREE_LIMIT_REACHED") {
@@ -839,9 +1001,8 @@
         if (!res.ok) throw new Error((json.error && (json.error.message || json.error)) || "AI scan error");
 
         if (typeof json.scans_used === "number") {
-          if (!userProfile) userProfile = { id: currentUser.id, email: currentUser.email, is_pro: false, scans_this_month: 0 };
+          if (!userProfile) userProfile = { id: currentUser.id, email: currentUser.email, is_pro: false, scans_this_month: 0, unlocked_modes: [] };
           userProfile.scans_this_month = json.scans_used;
-          if (typeof json.is_pro === "boolean") userProfile.is_pro = json.is_pro;
           updateSubscriptionUI();
         }
 
@@ -864,9 +1025,9 @@
         scanHistory.unshift(newScan);
         try {
           localStorage.setItem("benchscan_history", JSON.stringify(scanHistory));
-		  await saveScanToCloud(newScan);
         } catch (storageErr) {}
-        renderHistory();        
+        renderHistory();
+        await saveScanToCloud(newScan);
       } catch (err) {
         alert("Scan failed: " + ((err && err.message) || String(err)));
       } finally {
@@ -904,54 +1065,48 @@
     function parseValueRange(str) {
       const matches = String(str || "").match(/\d+(?:,\d{3})*(?:\.\d+)?/g);
       if (!matches || matches.length === 0) return;
-      const nums = matches.map(function(n) { return parseFloat(n.replace(/,/g, "")) || 0; });
-      return [Math.min.apply(null, nums), Math.max.apply(null, nums)];
-    }
-
-    function renderHistory() {
-      const list = document.getElementById("historyList");
-      if (!list) return;
-      list.innerHTML = "";
-      let lowSum = 0, highSum = 0;
-
-      scanHistory.forEach(function(item, idx) {
-        const range = parseValueRange(item.data && item.data.estimated_value);
-        lowSum += range[0];
-        highSum += range[1];
-
-        const grade = (item.data && (item.data.estimated_condition || item.data.estimated_grade)) || "";
-        const card = document.createElement("div");
-        card.className = "scan-card";
-
-        const thumb1Html = item.thumb1 ? '<img src="' + item.thumb1 + '" alt="Front" />' : '';
-        const thumb2Html = item.thumb2 ? '<img src="' + item.thumb2 + '" alt="Back" />' : '';
-
-        card.innerHTML =
-          '<div class="scan-thumbs">' + thumb1Html + thumb2Html + '</div>' +
-          '<div class="scan-info">' +
-            '<div class="scan-title">' + escapeHtml(buildTitle(item)) + '</div>' +
-            '<div class="scan-meta">[' + escapeHtml(item.mode) + '] ' + escapeHtml(grade) + ' • ' + escapeHtml((item.data && item.data.condition_notes) || "") + '</div>' +
-            '<div class="scan-bottom">' +
-              '<span class="scan-price">' + escapeHtml((item.data && item.data.estimated_value) || "N/A") + '</span>' +
-              '<button class="btn btn-amber" onclick="openEbayComps(' + idx + ')">eBay Sold ↗</button>' +
-            '</div>' +
-          '</div>';
-
-        list.appendChild(card);
-      });
-
-      const totalEl = document.getElementById("sessionTotal");
-      if (totalEl) {
-        totalEl.textContent = Math.abs(highSum - lowSum) < 0.01
-          ? "Session Est. Total: $" + lowSum.toFixed(2)
-          : "Session Est. Total: $" + lowSum.toFixed(2) + " – $" + highSum.toFixed(2);
-      }
-    }
-    async function clearHistory() {
+      const nums = matches.map(function(n) { return parseFloat(n.replace(/,/g, "")) || 0
+; });
+return [Math.min.apply(null, nums), Math.max.apply(null, nums)];
+}
+function renderHistory() {
+const list = document.getElementById("historyList");
+if (!list) return;
+list.innerHTML = "";
+let lowSum = 0, highSum = 0;
+scanHistory.forEach(function(item, idx) {
+const range = parseValueRange(item.data && item.data.estimated_value);
+lowSum += range[0];
+highSum += range[1];
+const grade = (item.data && (item.data.estimated_condition || item.data.estimated_grade)) || "";
+const card = document.createElement("div");
+card.className = "scan-card";
+const thumb1Html = item.thumb1 ? '' : '';
+const thumb2Html = item.thumb2 ? '' : '';
+card.innerHTML =
+'' + thumb1Html + thumb2Html + '' +
+'' +
+'' + escapeHtml(buildTitle(item)) + '' +
+'[' + escapeHtml(item.mode) + '] ' + escapeHtml(grade) + ' • ' + escapeHtml((item.data && item.data.condition_notes) || "") + '' +
+'' +
+'' + escapeHtml((item.data && item.data.estimated_value) || "N/A") + '' +
+'eBay Sold ↗' +
+'' +
+'';
+list.appendChild(card);
+});
+const totalEl = document.getElementById("sessionTotal");
+if (totalEl) {
+totalEl.textContent = Math.abs(highSum - lowSum) < 0.01
+? "Session Est. Total: $" + lowSum.toFixed(2)
+: "Session Est. Total: " + lowSum.toFixed(2) + " – " + highSum.toFixed(2);
+}
+}
+async function clearHistory() {
       if (!confirm("Clear all scanned items from this mobile session?")) return;
       scanHistory = [];
       try { localStorage.removeItem("benchscan_history"); } catch (e) {}
-	  await clearCloudScans();
+      await clearCloudScans();
       renderHistory();
     }
 
@@ -971,7 +1126,7 @@
       const csvContent = "\uFEFF" + rows.map(function(r) {
         return r.map(function(v) { return '"' + String(v).replace(/"/g, '""') + '"'; }).join(",");
       }).join("\n");
-      downloadFile(csvContent, "BenchScan_Mobile_" + Date.now() + ".csv", "text/csv;charset=utf-8;");
+      downloadFile(csvContent, "BenchScan_" + Date.now() + ".csv", "text/csv;charset=utf-8;");
     }
 
     function exportPhotoSheet() {
@@ -997,7 +1152,7 @@
 
     async function initApp() {
       try { localStorage.removeItem("benchscan_api_key"); } catch (e) {}
-      startCamera();
+      await startCamera(null);
       applyZoomUI(zoomPrefs[currentMode] || 1.0);
       renderHistory();
 
@@ -1007,11 +1162,20 @@
           currentUser = savedSession.user;
           accessToken = savedSession.access_token;
           await loadOrCreateProfile(currentUser);
-		  await loadCloudScans();
+          await loadCloudScans();
         }
       } catch (err) {}
 
       updateSubscriptionUI();
+
+      if (currentUser && new URLSearchParams(window.location.search).get("upgraded") === "1") {
+        statusEl.textContent = "Verifying subscription upgrade...";
+        setTimeout(async function() {
+          await loadOrCreateProfile(currentUser);
+          updateSubscriptionUI();
+          statusEl.textContent = "Plan updated! Enjoy unlimited scans.";
+        }, 2500);
+      }
 
       if (!currentUser && new URLSearchParams(window.location.search).get("auth") === "1") {
         openAuthModal(false);
