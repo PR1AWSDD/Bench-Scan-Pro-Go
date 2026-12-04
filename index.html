@@ -484,7 +484,7 @@
         document.getElementById("account-email").textContent = currentUser.email || "";
         document.getElementById("account-plan").textContent = (userProfile && userProfile.is_pro)
           ? "PRO // Unlimited Scans"
-          : "FREE (" + ((userProfile && userProfile.scans_this_month) || 0) + "/" + FREE_SCAN_LIMIT + " lifetime scans used)";
+          : "FREE (" + ((userProfile && userProfile.scans_this_month) || 0) + "/" + FREE_SCAN_LIMIT + " scans used)";
         const upgradeBtn = document.getElementById("upgrade-now-btn");
         if (upgradeBtn) upgradeBtn.style.display = (userProfile && userProfile.is_pro) ? "none" : "block";
       } else {
