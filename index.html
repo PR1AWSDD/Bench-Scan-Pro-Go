@@ -947,7 +947,7 @@
           : "Session Est. Total: $" + lowSum.toFixed(2) + " – $" + highSum.toFixed(2);
       }
     }
-    function clearHistory() {
+    async function clearHistory() {
       if (!confirm("Clear all scanned items from this mobile session?")) return;
       scanHistory = [];
       try { localStorage.removeItem("benchscan_history"); } catch (e) {}
