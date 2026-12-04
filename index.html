@@ -825,7 +825,7 @@
         const res = await fetch(SUPABASE_URL + "/functions/v1/scan-item", {
           method: "POST",
           headers: sbHeaders(accessToken),
-          body: JSON.stringify({ parts: parts })
+          body: JSON.stringify({ parts: parts, mode: currentMode })
         });
         const json = await res.json();
 
@@ -864,10 +864,9 @@
         scanHistory.unshift(newScan);
         try {
           localStorage.setItem("benchscan_history", JSON.stringify(scanHistory));
-			await saveScanToCloud(newScan);
+		  await saveScanToCloud(newScan);
         } catch (storageErr) {}
-        renderHistory();
-        
+        renderHistory();        
       } catch (err) {
         alert("Scan failed: " + ((err && err.message) || String(err)));
       } finally {
