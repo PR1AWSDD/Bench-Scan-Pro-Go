@@ -1036,7 +1036,7 @@
         resetItem();
       }
     }
-    function buildTitle(item) {
+        function buildTitle(item) {
       const d = item.data || {};
       if (item.mode === "Cards") return [d.year, d.manufacturer, d.set_name, d.player_name, d.card_number ? ("#" + d.card_number) : ""].filter(Boolean).join(" ") || "Sports Card";
       if (item.mode === "Coins") return [d.year, d.mint_mark, d.country, d.denomination, d.coin_type].filter(Boolean).join(" ") || "Coin";
@@ -1065,44 +1065,50 @@
     function parseValueRange(str) {
       const matches = String(str || "").match(/\d+(?:,\d{3})*(?:\.\d+)?/g);
       if (!matches || matches.length === 0) return;
-      const nums = matches.map(function(n) { return parseFloat(n.replace(/,/g, "")) || 0
-; });
-return [Math.min.apply(null, nums), Math.max.apply(null, nums)];
-}
-function renderHistory() {
-const list = document.getElementById("historyList");
-if (!list) return;
-list.innerHTML = "";
-let lowSum = 0, highSum = 0;
-scanHistory.forEach(function(item, idx) {
-const range = parseValueRange(item.data && item.data.estimated_value);
-lowSum += range[0];
-highSum += range[1];
-const grade = (item.data && (item.data.estimated_condition || item.data.estimated_grade)) || "";
-const card = document.createElement("div");
-card.className = "scan-card";
-const thumb1Html = item.thumb1 ? '' : '';
-const thumb2Html = item.thumb2 ? '' : '';
-card.innerHTML =
-'' + thumb1Html + thumb2Html + '' +
-'' +
-'' + escapeHtml(buildTitle(item)) + '' +
-'[' + escapeHtml(item.mode) + '] ' + escapeHtml(grade) + ' • ' + escapeHtml((item.data && item.data.condition_notes) || "") + '' +
-'' +
-'' + escapeHtml((item.data && item.data.estimated_value) || "N/A") + '' +
-'eBay Sold ↗' +
-'' +
-'';
-list.appendChild(card);
-});
-const totalEl = document.getElementById("sessionTotal");
-if (totalEl) {
-totalEl.textContent = Math.abs(highSum - lowSum) < 0.01
-? "Session Est. Total: $" + lowSum.toFixed(2)
-: "Session Est. Total: " + lowSum.toFixed(2) + " – " + highSum.toFixed(2);
-}
-}
-async function clearHistory() {
+      const nums = matches.map(function(n) { return parseFloat(n.replace(/,/g, "")) || 0; });
+      return [Math.min.apply(null, nums), Math.max.apply(null, nums)];
+    }
+
+    function renderHistory() {
+      const list = document.getElementById("historyList");
+      if (!list) return;
+      list.innerHTML = "";
+      let lowSum = 0, highSum = 0;
+
+      scanHistory.forEach(function(item, idx) {
+        const range = parseValueRange(item.data && item.data.estimated_value);
+        lowSum += range[0];
+        highSum += range[1];
+
+        const grade = (item.data && (item.data.estimated_condition || item.data.estimated_grade)) || "";
+        const card = document.createElement("div");
+        card.className = "scan-card";
+
+        const thumb1Html = item.thumb1 ? '<img src="' + item.thumb1 + '" alt="Front" />' : '';
+        const thumb2Html = item.thumb2 ? '<img src="' + item.thumb2 + '" alt="Back" />' : '';
+
+        card.innerHTML =
+          '<div class="scan-thumbs">' + thumb1Html + thumb2Html + '</div>' +
+          '<div class="scan-info">' +
+            '<div class="scan-title">' + escapeHtml(buildTitle(item)) + '</div>' +
+            '<div class="scan-meta">[' + escapeHtml(item.mode) + '] ' + escapeHtml(grade) + ' • ' + escapeHtml((item.data && item.data.condition_notes) || "") + '</div>' +
+            '<div class="scan-bottom">' +
+              '<span class="scan-price">' + escapeHtml((item.data && item.data.estimated_value) || "N/A") + '</span>' +
+              '<button class="btn btn-amber" onclick="openEbayComps(' + idx + ')">eBay Sold ↗</button>' +
+            '</div>' +
+          '</div>';
+
+        list.appendChild(card);
+      });
+
+      const totalEl = document.getElementById("sessionTotal");
+      if (totalEl) {
+        totalEl.textContent = Math.abs(highSum - lowSum) < 0.01
+          ? "Session Est. Total: $" + lowSum.toFixed(2)
+          : "Session Est. Total: $" + lowSum.toFixed(2) + " – $" + highSum.toFixed(2);
+      }
+    }
+    async function clearHistory() {
       if (!confirm("Clear all scanned items from this mobile session?")) return;
       scanHistory = [];
       try { localStorage.removeItem("benchscan_history"); } catch (e) {}
