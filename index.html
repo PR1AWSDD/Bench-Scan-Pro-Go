@@ -332,6 +332,7 @@
             localStorage.setItem("benchscan_session", JSON.stringify({ user: user, access_token: token }));
           } catch (err) {}
           await loadOrCreateProfile(currentUser);
+		  await loadCloudScans();
           updateSubscriptionUI();
           closeAuthModal();
         }
@@ -379,7 +380,66 @@
         userProfile = { id: user.id, email: user.email, is_pro: false, scans_this_month: 0 };
       }
     }
+	
+	async function loadCloudScans() {
+      if (!currentUser || !accessToken) return;
+      try {
+        const res = await fetch(
+          SUPABASE_URL + "/rest/v1/scans?user_id=eq." + encodeURIComponent(currentUser.id) + "&order=created_at.desc&limit=100",
+          { headers: sbHeaders(accessToken) }
+        );
+        if (!res.ok) return;
+        const rows = await res.json();
+        if (Array.isArray(rows)) {
+          scanHistory = rows.map(function(r) {
+            return {
+              id: r.id,
+              mode: r.mode,
+              data: r.data || {},
+              thumb1: r.thumb1 || "",
+              thumb2: r.thumb2 || "",
+              timestamp: r.created_at ? new Date(r.created_at).getTime() : Date.now()
+            };
+          });
+          try {
+            localStorage.setItem("benchscan_history", JSON.stringify(scanHistory));
+          } catch (e) {}
+          renderHistory();
+        }
+      } catch (e) {}
+    }
 
+    async function saveScanToCloud(item) {
+      if (!currentUser || !accessToken) return;
+      try {
+        const res = await fetch(SUPABASE_URL + "/rest/v1/scans", {
+          method: "POST",
+          headers: Object.assign({}, sbHeaders(accessToken), { "Prefer": "return=representation" }),
+          body: JSON.stringify({
+            user_id: currentUser.id,
+            mode: item.mode,
+            data: item.data,
+            thumb1: item.thumb1 || "",
+            thumb2: item.thumb2 || ""
+          })
+        });
+        const inserted = await res.json();
+        if (Array.isArray(inserted) && inserted[0]) {
+          item.id = inserted[0].id;
+        }
+      } catch (e) {}
+    }
+
+    async function clearCloudScans() {
+      if (!currentUser || !accessToken) return;
+      try {
+        await fetch(
+          SUPABASE_URL + "/rest/v1/scans?user_id=eq." + encodeURIComponent(currentUser.id),
+          { method: "DELETE", headers: sbHeaders(accessToken) }
+        );
+      } catch (e) {}
+    }
+	
     function redirectToStripeCheckout() {
       if (!currentUser) return openAuthModal(false);
       if (!STRIPE_PAYMENT_LINK || STRIPE_PAYMENT_LINK.indexOf("https://") !== 0) {
@@ -793,17 +853,20 @@
           : "{}";
         const parsed = JSON.parse(cleaned);
 
-        scanHistory.unshift({
+        const newScan = {
           mode: currentMode,
           data: parsed,
           thumb1: capturedBlobs[0] || "",
           thumb2: capturedBlobs[1] || "",
           timestamp: Date.now()
-        });
+        };
+
+        scanHistory.unshift(newScan);
         try {
           localStorage.setItem("benchscan_history", JSON.stringify(scanHistory));
         } catch (storageErr) {}
         renderHistory();
+        await saveScanToCloud(newScan);
       } catch (err) {
         alert("Scan failed: " + ((err && err.message) || String(err)));
       } finally {
@@ -888,6 +951,7 @@
       if (!confirm("Clear all scanned items from this mobile session?")) return;
       scanHistory = [];
       try { localStorage.removeItem("benchscan_history"); } catch (e) {}
+	  await clearCloudScans();
       renderHistory();
     }
 
@@ -943,6 +1007,7 @@
           currentUser = savedSession.user;
           accessToken = savedSession.access_token;
           await loadOrCreateProfile(currentUser);
+		  await loadCloudScans();
         }
       } catch (err) {}
 
