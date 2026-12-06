@@ -893,11 +893,16 @@
       if (user && client) {
         document.getElementById("userEmailLabel").textContent = "Signed in as: " + user.email;
         var res = await client.from("profiles").select("*").eq("id", user.id).maybeSingle();
-        if (res.error && (res.status === 401 || String(res.error.message).includes("JWT"))) {
-          var ref = await client.auth.refreshSession();
-          if (ref && ref.data && ref.data.session) {
-            res = await client.from("profiles").select("*").eq("id", user.id).maybeSingle();
-          }
+        if (res.error && res.status === 401) {
+          await client.auth.signOut({ scope: "local" });
+          currentUser = null;
+          userProfile = null;
+          document.getElementById("authBtn").textContent = "SIGN IN";
+          document.getElementById("signedInPanel").style.display = "none";
+          document.getElementById("signedOutPanel").style.display = "block";
+          updateSubscriptionUI();
+          setStatus("Session expired — please sign in again.");
+          return;
         }
         if (!res.error && !res.data) {
           var ins = await client.from("profiles").upsert({ id: user.id, email: user.email }).select("*").maybeSingle();
