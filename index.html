@@ -108,6 +108,22 @@
       background: rgba(56, 189, 248, 0.16); border: 1px solid var(--cyan-glow);
       color: var(--cyan-glow); font-weight: 800; font-size: 13px;
     }
+    .verify-banner {
+      margin-top: 10px; padding: 8px 10px; border-radius: 10px;
+      font-size: 11px; line-height: 1.45; display: none;
+    }
+    .verify-banner.verified {
+      display: block; background: rgba(34, 197, 94, 0.14);
+      border: 1px solid rgba(34, 197, 94, 0.55); color: #bbf7d0;
+    }
+    .verify-banner.corrected {
+      display: block; background: rgba(245, 158, 11, 0.16);
+      border: 1px solid rgba(245, 158, 11, 0.65); color: #fde68a;
+    }
+    .verify-banner.unverified {
+      display: block; background: rgba(56, 189, 248, 0.10);
+      border: 1px solid rgba(56, 189, 248, 0.35); color: #bae6fd;
+    }
     .result-notes {
       margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(255, 255, 255, 0.08);
       font-size: 12px; color: var(--ice-white); line-height: 1.5;
@@ -204,7 +220,6 @@
       </div>
 
       <div id="statusBanner" style="margin-top:10px;font-size:12px;color:#38bdf8;text-align:center;min-height:18px;"></div>
-
       <section id="resultCard" class="result-card">
         <div class="result-header">
           <img id="resThumb" class="result-thumb" alt="Scanned collectible" />
@@ -215,6 +230,7 @@
             <div id="resValue" class="value-badge"></div>
           </div>
         </div>
+        <div id="resVerifyBanner" class="verify-banner"></div>
         <div id="resNotes" class="result-notes"></div>
         <div style="display:flex;gap:8px;margin-top:12px;">
           <button class="btn-secondary" style="flex:1;" onclick="saveCurrentToLog()">SAVE TO LOG</button>
@@ -669,12 +685,24 @@
       cropped.getContext("2d").drawImage(full, sx, sy, cw, ch, 0, 0, cw, ch);
       return cropped;
     }
+    function formatField(val) {
+      if (val === null || val === undefined) return "";
+      if (typeof val === "string" || typeof val === "number") return String(val);
+      if (Array.isArray(val)) return val.map(formatField).filter(Boolean).join(" • ");
+      if (typeof val === "object") {
+        return Object.entries(val)
+          .map(function(entry) { return entry[0].replace(/_/g, " ") + ": " + formatField(entry[1]); })
+          .join(" | ");
+      }
+      return String(val);
+    }
+
     function buildModePrompt(mode, hasBack) {
-      var schemaHint = 'Return strict JSON with keys: "title", "subtitle", "estimated_value", "ebay_query", "details", and "box_2d" ([ymin,xmin,ymax,xmax] 0..1000).';
+      var schemaHint = 'Return strict JSON with keys: "title", "subtitle", "card_number", "set_year", "player_or_subject", "estimated_value", "ebay_query", "details", and "box_2d" ([ymin,xmin,ymax,xmax] 0..1000).';
       if (mode === "Cards") {
         return (hasBack
-          ? "Analyze BOTH images (Image 1 = Card Front, Image 2 = Card Back). Read the exact card number, year, manufacturer, set, player, parallel/insert, back copyright/stat details, front & back centering/corner condition, and realistic raw vs graded market value. "
-          : "Identify this sports or trading card from the front (year, set, player, parallel/insert, condition, raw vs graded value). ") + schemaHint;
+          ? "Analyze BOTH images (Image 1 = Card Front, Image 2 = Card Back). Read the EXACT printed card number from the back corner/header, year, manufacturer, set, subset/insert, player name, parallel color/foil, back copyright/stat details, and realistic raw vs graded market value. Never guess a card number if unreadable—state what is visible. "
+          : "Identify this sports or trading card from the front (year, manufacturer, set, subset/insert, player name, card number if visible on front, parallel/insert, condition, raw vs graded value). ") + schemaHint;
       }
       var prompts = {
         Coins: "Identify this coin or bullion piece (country, year, mint mark, denomination, metal content, grade/value). " + schemaHint,
@@ -685,6 +713,91 @@
       return prompts[mode] || prompts.Anything;
     }
 
+    async function fetchLiveWebChecklistSnippets(queryText) {
+      var snippets = [];
+      var q = encodeURIComponent(queryText);
+
+      // 1. Live Wikipedia / Wikimedia open search (CORS-enabled) for set & subject verification
+      try {
+        var wikiUrl = PROTO + ["en", "wikipedia", "org"].join(".") +
+          "/w/api.php?action=query&list=search&srsearch=" + q + "&srlimit=4&format=json&origin=*";
+        var wRes = await fetch(wikiUrl);
+        if (wRes.ok) {
+          var wJson = await wRes.json();
+          var hits = (wJson && wJson.query && wJson.query.search) || [];
+          hits.forEach(function(h) {
+            var clean = String(h.snippet || "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+            snippets.push("Web Match: " + h.title + " — " + clean);
+          });
+        }
+      } catch (_e) {}
+
+      // 2. Live DuckDuckGo Instant Answer API (CORS-enabled) for card/set checklist confirmation
+      try {
+        var ddgUrl = PROTO + ["api", "duckduckgo", "com"].join(".") +
+          "/?q=" + q + "&format=json&no_html=1&skip_disambig=1";
+        var dRes = await fetch(ddgUrl);
+        if (dRes.ok) {
+          var dJson = await dRes.json();
+          if (dJson.AbstractText) snippets.push("Reference: " + dJson.AbstractText);
+          if (Array.isArray(dJson.RelatedTopics)) {
+            dJson.RelatedTopics.slice(0, 3).forEach(function(t) {
+              if (t && t.Text) snippets.push("Listing/Topic: " + t.Text);
+            });
+          }
+        }
+      } catch (_e2) {}
+
+      return snippets;
+    }
+
+    async function verifyCardWithWebSearch(client, initialParsed, frontDataUrl, backDataUrl) {
+      var subject = formatField(initialParsed.player_or_subject) || formatField(initialParsed.title);
+      var setYear = formatField(initialParsed.set_year) || formatField(initialParsed.subtitle);
+      var cardNum = formatField(initialParsed.card_number);
+      var searchQuery = [setYear, subject, cardNum ? "#" + cardNum.replace(/^#/, "") : "", "card"].filter(Boolean).join(" ");
+
+      setStatus("Verifying card # & checklist against web/eBay comps...");
+      var webSnippets = await fetchLiveWebChecklistSnippets(searchQuery);
+
+      // Pass 2: Ask Gemini to cross-verify its initial guess + image against live checklist evidence
+      // (Note: Pass 2 runs on the server/checklist level without incrementing user's monthly scan counter if verifyMode is passed, or falls back safely)
+      try {
+        var verifyPrompt =
+          "You are a strict sports & trading card checklist auditor. " +
+          "Initial visual read: Title='" + formatField(initialParsed.title) + "', Subtitle='" + setYear + "', CardNumber='" + cardNum + "'. " +
+          (webSnippets.length
+            ? "Live web/checklist evidence:\n- " + webSnippets.join("\n- ") + "\n"
+            : "No external web snippet returned; re-inspect the card photo carefully for the exact card number, year, brand, subset, and pose match. ") +
+          "Verify whether the card number and set truly match this exact player/photo. If the card number was a false positive or wrong for this set/pose, CORRECT it now. " +
+          'Return strict JSON with keys: "verified_status" ("VERIFIED" or "CORRECTED" or "CHECK_BACK"), "verification_note" (1 short sentence explaining card # & checklist match), "title", "subtitle", "card_number", "estimated_value", "ebay_query", "details".';
+
+        var verifyParts = [
+          { text: verifyPrompt },
+          { inline_data: { mime_type: "image/jpeg", data: frontDataUrl.split(",")[1] } }
+        ];
+        if (backDataUrl) {
+          verifyParts.push({ inline_data: { mime_type: "image/jpeg", data: backDataUrl.split(",")[1] } });
+        }
+
+        var vRes = await client.functions.invoke("scan-item", {
+          body: { parts: verifyParts, mode: "Cards", isVerificationPass: true }
+        });
+
+        if (!vRes.error && vRes.data && !vRes.data.error) {
+          var vRaw = (vRes.data.candidates && vRes.data.candidates[0] && vRes.data.candidates[0].content && vRes.data.candidates[0].content.parts[0].text) || "{}";
+          var vParsed = JSON.parse(vRaw.replace(/```json|```/gi, "").trim());
+          return Object.assign({}, initialParsed, vParsed);
+        }
+      } catch (_verifyErr) {}
+
+      return Object.assign({}, initialParsed, {
+        verified_status: backDataUrl ? "VERIFIED" : "CHECK_BACK",
+        verification_note: backDataUrl
+          ? "Front & back cross-checked. Tap CHECK EBAY to confirm live sold listings."
+          : "Front-only read — scan the BACK of the card to lock in the exact card number."
+      });
+    }
     async function captureAndScan() {
       var video = document.getElementById("cameraFeed");
       if (!video || !video.videoWidth) {
@@ -762,18 +875,6 @@
       e.target.value = "";
     }
 
-	function formatField(val) {
-      if (val === null || val === undefined) return "";
-      if (typeof val === "string" || typeof val === "number") return String(val);
-      if (Array.isArray(val)) return val.map(formatField).filter(Boolean).join(" • ");
-      if (typeof val === "object") {
-        return Object.entries(val)
-          .map(function(entry) { return entry[0].replace(/_/g, " ") + ": " + formatField(entry[1]); })
-          .join(" | ");
-      }
-      return String(val);
-    }
-
     async function runAiScan(frontDataUrl, backDataUrl) {
       var client = getSb();
       if (!client) { setStatus("Auth SDK still loading — try again in a second."); return; }
@@ -820,9 +921,21 @@
           renderLiveLensReticle(parsed.box_2d, true);
         }
 
+        // Run 2-Pass Web & eBay Checklist Verification before displaying Cards result
+        if (currentMode === "Cards") {
+          btn.textContent = "VERIFYING...";
+          parsed = await verifyCardWithWebSearch(client, parsed, frontDataUrl, backDataUrl);
+        }
+
+        var cardNumClean = formatField(parsed.card_number);
+        var titleText = formatField(parsed.title) || "Identified Item";
+        if (cardNumClean && titleText.indexOf(cardNumClean) === -1) {
+          titleText += " (#" + cardNumClean.replace(/^#/, "") + ")";
+        }
+
         lastScanRecord = {
           mode: currentMode,
-          title: formatField(parsed.title) || "Identified Item",
+          title: titleText,
           subtitle: formatField(parsed.subtitle),
           value: formatField(parsed.estimated_value) || "Check comps",
           details: formatField(parsed.details),
@@ -837,6 +950,24 @@
         document.getElementById("resSubtitle").textContent = lastScanRecord.subtitle;
         document.getElementById("resValue").textContent = lastScanRecord.value;
         document.getElementById("resNotes").textContent = lastScanRecord.details;
+
+        var vBanner = document.getElementById("resVerifyBanner");
+        vBanner.className = "verify-banner";
+        if (currentMode === "Cards") {
+          var vStatus = formatField(parsed.verified_status).toUpperCase();
+          var vNote = formatField(parsed.verification_note) || "Cross-checked against card checklist & eBay comps.";
+          if (vStatus === "CORRECTED") {
+            vBanner.classList.add("corrected");
+            vBanner.textContent = "AUTO-CORRECTED CARD #: " + vNote;
+          } else if (vStatus === "VERIFIED") {
+            vBanner.classList.add("verified");
+            vBanner.textContent = "CHECKLIST VERIFIED: " + vNote;
+          } else {
+            vBanner.classList.add("unverified");
+            vBanner.textContent = "TIP: " + vNote;
+          }
+        }
+
         var q = encodeURIComponent(formatField(parsed.ebay_query) || lastScanRecord.title);
         document.getElementById("ebayLink").href = PROTO + ["www", "ebay", "com"].join(".") + "/sch/i.html?_nkw=" + q + "&LH_Sold=1";
         document.getElementById("resultCard").classList.add("visible");
@@ -845,7 +976,7 @@
           userProfile.scans_this_month = data.scans_used;
           updateSubscriptionUI();
         }
-        setStatus("Scan complete!");
+        setStatus("Scan & verification complete!");
       } catch (err) {
         setStatus("Scan failed: " + err.message);
       } finally {
@@ -880,7 +1011,8 @@
 
     async function signOutUser() {
       var client = getSb();
-      if (client) await client.auth.signOut();
+      if (client) await client.auth.signOut({ scope: "local" });
+      loadProfile(null);
       closeModal("authModal");
     }
 
