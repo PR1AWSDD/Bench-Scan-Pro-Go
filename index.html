@@ -1100,17 +1100,34 @@
       if (!client) return;
       var modes = Array.from(document.querySelectorAll(".mode-chk:checked")).map(function(c) { return c.value; });
       if (modes.length === 0) { setStatus("Select at least one mode in Vault."); return; }
+
       var btn = document.getElementById("checkoutBtn");
-      btn.disabled = true; btn.textContent = "OPENING STRIPE...";
+      btn.disabled = true;
+      btn.textContent = "OPENING STRIPE...";
+
+      var appLiveUrl = PROTO + ["app", "benchscanpro", "com"].join(".") + "/";
+      var returnTarget = window.location.protocol.startsWith("http")
+        ? window.location.origin + window.location.pathname
+        : appLiveUrl;
+
       var res = await client.functions.invoke("create-checkout", {
-        body: { modes: modes, returnUrl: window.location.origin + window.location.pathname }
+        body: { modes: modes, returnUrl: returnTarget }
       });
-      btn.disabled = false; updatePlanTotal();
+
+      btn.disabled = false;
+      updatePlanTotal();
+
       if (res.error || !res.data || !res.data.url) {
         setStatus("Checkout error: " + ((res.error && res.error.message) || (res.data && res.data.error) || "Unable to start session"));
         return;
       }
-      window.location.href = res.data.url;
+
+      if (window.location.protocol.startsWith("http")) {
+        window.location.href = res.data.url;
+      } else {
+        window.open(res.data.url, "_blank");
+        setStatus("Complete checkout in your browser, then re-open Vault to refresh status.");
+      }
     }
 
     function saveCurrentToLog() {
