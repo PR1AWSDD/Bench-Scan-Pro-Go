@@ -893,7 +893,18 @@
       if (user && client) {
         document.getElementById("userEmailLabel").textContent = "Signed in as: " + user.email;
         var res = await client.from("profiles").select("*").eq("id", user.id).maybeSingle();
-        userProfile = (res && res.data) || { is_pro: false, scans_this_month: 0, unlocked_modes: [] };
+        if (res.error && (res.status === 401 || String(res.error.message).includes("JWT"))) {
+          var ref = await client.auth.refreshSession();
+          if (ref && ref.data && ref.data.session) {
+            res = await client.from("profiles").select("*").eq("id", user.id).maybeSingle();
+          }
+        }
+        if (!res.error && !res.data) {
+          var ins = await client.from("profiles").upsert({ id: user.id, email: user.email }).select("*").maybeSingle();
+          userProfile = (ins && ins.data) || { is_pro: false, scans_this_month: 0, unlocked_modes: [] };
+        } else {
+          userProfile = (res && res.data) || { is_pro: false, scans_this_month: 0, unlocked_modes: [] };
+        }
       } else {
         userProfile = null;
       }
