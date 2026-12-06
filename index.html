@@ -885,10 +885,6 @@
       ).join("");
     }
 
-    sb.auth.onAuthStateChange((_event, session) => {
-      loadProfile(session ? session.user : null);
-    });
-
     window.addEventListener("DOMContentLoaded", function() {
       generateBrandIcons();
       initCamera();
