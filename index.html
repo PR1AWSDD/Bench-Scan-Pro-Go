@@ -11,7 +11,6 @@
   <title>BenchScan Pro — AI Collectibles Scanner</title>
   <link id="dynamicFavicon" rel="icon" type="image/png" />
   <link id="dynamicAppleIcon" rel="apple-touch-icon" />
-
   <style>
     :root {
       --navy-deep: #0f172a;
@@ -184,6 +183,15 @@
         <div class="hud-pill hud-right" onclick="event.stopPropagation(); toggleTorch();">
           <span id="torchLabel">FLASH: OFF</span>
         </div>
+        <div id="frontPreviewChip" style="display:none;position:absolute;bottom:10px;left:10px;z-index:20;align-items:center;gap:8px;background:rgba(15,23,42,0.92);border:1px solid #38bdf8;border-radius:12px;padding:5px 9px;">
+          <img id="frontPreviewImg" style="width:32px;height:44px;object-fit:cover;border-radius:5px;border:1px solid #38bdf8;" alt="Card front" />
+          <div style="font-size:10px;line-height:1.3;">
+            <div style="font-weight:800;color:#38bdf8;">FRONT LOCKED</div>
+            <div style="color:#e0f2fe;">Flip card &amp; scan back</div>
+          </div>
+          <button type="button" onclick="event.stopPropagation(); skipCardBack();" style="background:#2563eb;color:#fff;border:none;border-radius:6px;padding:4px 7px;font-size:10px;font-weight:800;cursor:pointer;">SKIP BACK</button>
+          <button type="button" onclick="event.stopPropagation(); clearCapturedFront();" style="background:transparent;color:#94a3b8;border:none;font-size:12px;font-weight:800;cursor:pointer;">✕</button>
+        </div>
       </div>
 
       <div class="controls-row">
@@ -191,7 +199,7 @@
           UPLOAD
           <input id="fileInput" type="file" accept="image/*" style="display:none;" onchange="handleFileUpload(event)" />
         </label>
-        <button id="scanBtn" class="btn-scan" onclick="captureAndScan()">SCAN ITEM</button>
+        <button id="scanBtn" class="btn-scan" onclick="captureAndScan()">SCAN FRONT</button>
         <button class="btn-secondary" onclick="resetLockTarget()">RE-LOCK</button>
       </div>
 
@@ -271,7 +279,7 @@
   <script>
     var PROTO = "https" + String.fromCharCode(58, 47, 47);
     var SUPABASE_URL = PROTO + ["gfmamwrdqvskucnrmzzi", "supabase", "co"].join(".");
-    var SUPABASE_ANON_KEY = "sb_publishable_qGqHGl3lpR0QdwAkCmUWxQ_iZRkt5u1";
+    var SUPABASE_ANON_KEY = "PASTE_YOUR_REAL_ANON_PUBLIC_KEY_HERE";
 
     var sb = null;
     var currentMode = "Cards";
@@ -286,10 +294,17 @@
     var smoothedBox = null;
     var lensLockedFrames = 0;
     var tapFocusPoint = null;
+    var capturedFrontDataUrl = null;
+
+    function getSb() {
+      if (!sb && window.supabase && window.supabase.createClient) {
+        sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+      }
+      return sb;
+    }
 
     function loadSupabaseSdk(onReady) {
-      if (window.supabase && window.supabase.createClient) {
-        sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+      if (getSb()) {
         if (onReady) onReady(sb);
         return;
       }
@@ -307,8 +322,7 @@
         s.src = cdns[idx++];
         s.async = true;
         s.onload = function() {
-          if (window.supabase && window.supabase.createClient) {
-            sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+          if (getSb()) {
             if (onReady) onReady(sb);
           } else {
             tryNext();
@@ -337,8 +351,8 @@
       if (app) app.href = dataUrl;
     }
     async function initCamera() {
-      const video = document.getElementById("cameraFeed");
-      let startBtn = document.getElementById("camStartOverlayBtn");
+      var video = document.getElementById("cameraFeed");
+      var startBtn = document.getElementById("camStartOverlayBtn");
       if (!startBtn && video && video.parentElement) {
         startBtn = document.createElement("button");
         startBtn.id = "camStartOverlayBtn";
@@ -364,7 +378,6 @@
             audio: false
           });
         } catch (_envErr) {
-          // Fallback for desktop webcams or devices without rear-camera metadata
           mediaStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
         }
 
@@ -372,7 +385,7 @@
         await video.play();
         if (startBtn) startBtn.style.display = "none";
         startLiveLensTracker();
-        setStatus("Camera live — auto-lock active.");
+        setStatus("Cards Mode: Aim at FRONT of card first.");
       } catch (err) {
         if (startBtn) startBtn.style.display = "block";
         setStatus("Camera error (" + err.name + "): " + err.message);
@@ -381,7 +394,7 @@
 
     async function toggleTorch() {
       if (!mediaStream) return;
-      const track = mediaStream.getVideoTracks()[0];
+      var track = mediaStream.getVideoTracks()[0];
       if (!track || !track.getCapabilities || !track.getCapabilities().torch) {
         setStatus("Flashlight not supported on this camera.");
         return;
@@ -391,28 +404,36 @@
       document.getElementById("torchLabel").textContent = torchOn ? "FLASH: ON" : "FLASH: OFF";
     }
 
+    function clearCapturedFront() {
+      capturedFrontDataUrl = null;
+      var chip = document.getElementById("frontPreviewChip");
+      if (chip) chip.style.display = "none";
+      var btn = document.getElementById("scanBtn");
+      if (btn) btn.textContent = currentMode === "Cards" ? "SCAN FRONT" : "SCAN ITEM";
+    }
+
     function selectMode(mode) {
       currentMode = mode;
       smoothedBox = null;
       lensLockedFrames = 0;
+      clearCapturedFront();
       document.querySelectorAll(".mode-btn").forEach(function(b) {
         b.classList.toggle("active", b.dataset.mode === mode);
       });
-      setStatus("Mode: " + mode + " — Auto-lock active");
+      setStatus(mode === "Cards" ? "Cards Mode: Aim at FRONT of card first." : "Mode: " + mode + " — Auto-lock active");
     }
 
     function setStatus(msg) {
-      const el = document.getElementById("statusBanner");
+      var el = document.getElementById("statusBanner");
       if (el) el.textContent = msg;
     }
-
-    const offscreenCanvas = document.createElement("canvas");
-    const offscreenCtx = offscreenCanvas.getContext("2d", { willReadFrequently: true });
+    var offscreenCanvas = document.createElement("canvas");
+    var offscreenCtx = offscreenCanvas.getContext("2d", { willReadFrequently: true });
 
     function toggleLiveLens() {
       liveLensEnabled = !liveLensEnabled;
-      const txt = document.getElementById("lensStatusText");
-      const dot = document.getElementById("lensDot");
+      var txt = document.getElementById("lensStatusText");
+      var dot = document.getElementById("lensDot");
       if (!liveLensEnabled) {
         smoothedBox = null; lensLockedFrames = 0;
         if (txt) txt.textContent = "LENS: OFF";
@@ -432,7 +453,7 @@
     }
 
     function handleStageTap(e) {
-      const rect = e.currentTarget.getBoundingClientRect();
+      var rect = e.currentTarget.getBoundingClientRect();
       tapFocusPoint = {
         x: Math.min(0.9, Math.max(0.1, (e.clientX - rect.left) / rect.width)),
         y: Math.min(0.9, Math.max(0.1, (e.clientY - rect.top) / rect.height))
@@ -443,13 +464,13 @@
     }
 
     function clearLensOverlay() {
-      const canvas = document.getElementById("lensOverlay");
+      var canvas = document.getElementById("lensOverlay");
       if (canvas) canvas.getContext("2d").clearRect(0, 0, canvas.width, canvas.height);
     }
 
     function startLiveLensTracker() {
       if (lensRafId) cancelAnimationFrame(lensRafId);
-      const loop = (ts) => {
+      var loop = function(ts) {
         if (liveLensEnabled && ts - lastLensTick >= 85) {
           lastLensTick = ts;
           detectAndDrawLiveBox();
@@ -460,71 +481,71 @@
     }
 
     function detectAndDrawLiveBox() {
-      const video = document.getElementById("cameraFeed");
-      const overlay = document.getElementById("lensOverlay");
+      var video = document.getElementById("cameraFeed");
+      var overlay = document.getElementById("lensOverlay");
       if (!video || !overlay || video.readyState < 2 || !video.videoWidth) return;
 
-      const W = 192, H = 144;
+      var W = 192, H = 144;
       offscreenCanvas.width = W; offscreenCanvas.height = H;
       offscreenCtx.drawImage(video, 0, 0, W, H);
-      const img = offscreenCtx.getImageData(0, 0, W, H).data;
+      var img = offscreenCtx.getImageData(0, 0, W, H).data;
 
-      let bgR = 0, bgG = 0, bgB = 0, bgCount = 0;
-      for (let y = 0; y < H; y++) {
-        for (let x = 0; x < W; x++) {
+      var bgR = 0, bgG = 0, bgB = 0, bgCount = 0;
+      for (var y = 0; y < H; y++) {
+        for (var x = 0; x < W; x++) {
           if (x < 6 || x >= W - 6 || y < 6 || y >= H - 6) {
-            const i = (y * W + x) * 4;
+            var i = (y * W + x) * 4;
             bgR += img[i]; bgG += img[i + 1]; bgB += img[i + 2]; bgCount++;
           }
         }
       }
       bgR /= bgCount; bgG /= bgCount; bgB /= bgCount;
 
-      const lum = new Float32Array(W * H);
-      for (let i = 0, p = 0; i < img.length; i += 4, p++) {
-        lum[p] = 0.299 * img[i] + 0.587 * img[i + 1] + 0.114 * img[i + 2];
+      var lum = new Float32Array(W * H);
+      for (var j = 0, p = 0; j < img.length; j += 4, p++) {
+        lum[p] = 0.299 * img[j] + 0.587 * img[j + 1] + 0.114 * img[j + 2];
       }
 
-      const rowCounts = new Int32Array(H);
-      const colCounts = new Int32Array(W);
-      let activePixels = 0;
-      const cxTarget = tapFocusPoint ? tapFocusPoint.x : 0.5;
-      const cyTarget = tapFocusPoint ? tapFocusPoint.y : 0.5;
+      var rowCounts = new Int32Array(H);
+      var colCounts = new Int32Array(W);
+      var activePixels = 0;
+      var cxTarget = tapFocusPoint ? tapFocusPoint.x : 0.5;
+      var cyTarget = tapFocusPoint ? tapFocusPoint.y : 0.5;
 
-      for (let y = 6; y < H - 6; y++) {
-        for (let x = 6; x < W - 6; x++) {
-          const p = y * W + x;
-          const i = p * 4;
-          const gx = -lum[p - W - 1] + lum[p - W + 1] - 2 * lum[p - 1] + 2 * lum[p + 1] - lum[p + W - 1] + lum[p + W + 1];
-          const gy = -lum[p - W - 1] - 2 * lum[p - W] - lum[p - W + 1] + lum[p + W - 1] + 2 * lum[p + W] + lum[p + W + 1];
-          const grad = Math.hypot(gx, gy);
-          const colorDist = Math.hypot(img[i] - bgR, img[i + 1] - bgG, img[i + 2] - bgB);
-          const dx = (x / W - cxTarget) * 2;
-          const dy = (y / H - cyTarget) * 2;
-          const weight = Math.max(0.25, 1 - 0.32 * (dx * dx + dy * dy));
+      for (var yy = 6; yy < H - 6; yy++) {
+        for (var xx = 6; xx < W - 6; xx++) {
+          var idx = yy * W + xx;
+          var px = idx * 4;
+          var gx = -lum[idx - W - 1] + lum[idx - W + 1] - 2 * lum[idx - 1] + 2 * lum[idx + 1] - lum[idx + W - 1] + lum[idx + W + 1];
+          var gy = -lum[idx - W - 1] - 2 * lum[idx - W] - lum[idx - W + 1] + lum[idx + W - 1] + 2 * lum[idx + W] + lum[idx + W + 1];
+          var grad = Math.hypot(gx, gy);
+          var colorDist = Math.hypot(img[px] - bgR, img[px + 1] - bgG, img[px + 2] - bgB);
+          var dx = (xx / W - cxTarget) * 2;
+          var dy = (yy / H - cyTarget) * 2;
+          var weight = Math.max(0.25, 1 - 0.32 * (dx * dx + dy * dy));
 
           if ((grad * 0.65 + colorDist * 0.85) * weight > 46) {
-            rowCounts[y]++; colCounts[x]++; activePixels++;
+            rowCounts[yy]++; colCounts[xx]++; activePixels++;
           }
         }
       }
 
-      const minRow = Math.max(4, Math.floor(W * 0.04));
-      const minCol = Math.max(4, Math.floor(H * 0.04));
-      let top = H, bottom = 0, left = W, right = 0;
-      for (let y = 6; y < H - 6; y++) {
-        if (rowCounts[y] >= minRow) { if (y < top) top = y; if (y > bottom) bottom = y; }
+      var minRow = Math.max(4, Math.floor(W * 0.04));
+      var minCol = Math.max(4, Math.floor(H * 0.04));
+      var top = H, bottom = 0, left = W, right = 0;
+      for (var r = 6; r < H - 6; r++) {
+        if (rowCounts[r] >= minRow) { if (r < top) top = r; if (r > bottom) bottom = r; }
       }
-      for (let x = 6; x < W - 6; x++) {
-        if (colCounts[x] >= minCol) { if (x < left) left = x; if (x > right) right = x; }
+      for (var c = 6; c < W - 6; c++) {
+        if (colCounts[c] >= minCol) { if (c < left) left = c; if (c > right) right = c; }
       }
 
-      const boxW = right - left, boxH = bottom - top;
-      const areaRatio = (boxW * boxH) / (W * H);
-      const isValid = boxW > 14 && boxH > 14 && areaRatio >= 0.04 && areaRatio <= 0.88 && activePixels > 45;
+      var boxW = right - left, boxH = bottom - top;
+      var areaRatio = (boxW * boxH) / (W * H);
+      var isValid = boxW > 14 && boxH > 14 && areaRatio >= 0.04 && areaRatio <= 0.88 && activePixels > 45;
 
-      const txt = document.getElementById("lensStatusText");
-      const dot = document.getElementById("lensDot");
+      var txt = document.getElementById("lensStatusText");
+      var dot = document.getElementById("lensDot");
       if (!isValid) {
         lensLockedFrames = Math.max(0, lensLockedFrames - 1);
         if (lensLockedFrames === 0) {
@@ -535,7 +556,7 @@
         return;
       }
 
-      let rawBox = [
+      var rawBox = [
         Math.max(15, Math.round((top / H) * 1000)),
         Math.max(15, Math.round((left / W) * 1000)),
         Math.min(985, Math.round((bottom / H) * 1000)),
@@ -543,10 +564,10 @@
       ];
 
       if (currentMode === "Coins") {
-        const cy = (rawBox[0] + rawBox[2]) / 2, cx = (rawBox[1] + rawBox[3]) / 2;
-        const aspect = video.videoWidth / video.videoHeight;
-        const halfH = Math.max((rawBox[2] - rawBox[0]) / 2, ((rawBox[3] - rawBox[1]) * aspect) / 2);
-        const halfW = halfH / aspect;
+        var cy = (rawBox[0] + rawBox[2]) / 2, cx = (rawBox[1] + rawBox[3]) / 2;
+        var aspect = video.videoWidth / video.videoHeight;
+        var halfH = Math.max((rawBox[2] - rawBox[0]) / 2, ((rawBox[3] - rawBox[1]) * aspect) / 2);
+        var halfW = halfH / aspect;
         rawBox = [
           Math.max(15, Math.round(cy - halfH)), Math.max(15, Math.round(cx - halfW)),
           Math.min(985, Math.round(cy + halfH)), Math.min(985, Math.round(cx + halfW))
@@ -555,10 +576,10 @@
 
       smoothedBox = !smoothedBox
         ? rawBox
-        : smoothedBox.map((prev, idx) => Math.round(prev * 0.65 + rawBox[idx] * 0.35));
+        : smoothedBox.map(function(prev, k) { return Math.round(prev * 0.65 + rawBox[k] * 0.35); });
 
       lensLockedFrames = Math.min(10, lensLockedFrames + 1);
-      const isLocked = lensLockedFrames >= 4;
+      var isLocked = lensLockedFrames >= 4;
       if (txt) txt.textContent = isLocked ? "LOCKED: " + currentMode.toUpperCase() : "LENS: TRACKING...";
       if (dot) {
         dot.style.background = isLocked ? "#22c55e" : "#38bdf8";
@@ -567,26 +588,26 @@
       renderLiveLensReticle(smoothedBox, isLocked);
     }
     function renderLiveLensReticle(box2d, isLocked) {
-      const overlay = document.getElementById("lensOverlay");
-      const video = document.getElementById("cameraFeed");
+      var overlay = document.getElementById("lensOverlay");
+      var video = document.getElementById("cameraFeed");
       if (!overlay || !video) return;
 
-      const rect = video.getBoundingClientRect();
-      const dpr = window.devicePixelRatio || 1;
+      var rect = video.getBoundingClientRect();
+      var dpr = window.devicePixelRatio || 1;
       overlay.width = rect.width * dpr;
       overlay.height = rect.height * dpr;
 
-      const ctx = overlay.getContext("2d");
+      var ctx = overlay.getContext("2d");
       ctx.scale(dpr, dpr);
       ctx.clearRect(0, 0, rect.width, rect.height);
 
-      const [ymin, xmin, ymax, xmax] = box2d;
-      const x = (xmin / 1000) * rect.width;
-      const y = (ymin / 1000) * rect.height;
-      const w = ((xmax - xmin) / 1000) * rect.width;
-      const h = ((ymax - ymin) / 1000) * rect.height;
-      const color = isLocked ? "#38bdf8" : "#60a5fa";
-      const corner = Math.min(24, w * 0.22, h * 0.22);
+      var ymin = box2d[0], xmin = box2d[1], ymax = box2d[2], xmax = box2d[3];
+      var x = (xmin / 1000) * rect.width;
+      var y = (ymin / 1000) * rect.height;
+      var w = ((xmax - xmin) / 1000) * rect.width;
+      var h = ((ymax - ymin) / 1000) * rect.height;
+      var color = isLocked ? "#38bdf8" : "#60a5fa";
+      var corner = Math.min(24, w * 0.22, h * 0.22);
 
       ctx.fillStyle = isLocked ? "rgba(56, 189, 248, 0.10)" : "rgba(37, 99, 235, 0.06)";
       ctx.fillRect(x, y, w, h);
@@ -602,9 +623,9 @@
       }
 
       if (isLocked) {
-        const scanProgress = (Math.sin(Date.now() / 320) + 1) / 2;
-        const scanY = y + 6 + scanProgress * Math.max(0, h - 12);
-        const grad = ctx.createLinearGradient(x, scanY, x + w, scanY);
+        var scanProgress = (Math.sin(Date.now() / 320) + 1) / 2;
+        var scanY = y + 6 + scanProgress * Math.max(0, h - 12);
+        var grad = ctx.createLinearGradient(x, scanY, x + w, scanY);
         grad.addColorStop(0, "rgba(56,189,248,0)");
         grad.addColorStop(0.5, "rgba(56,189,248,0.85)");
         grad.addColorStop(1, "rgba(56,189,248,0)");
@@ -625,32 +646,37 @@
       ctx.shadowBlur = 0;
     }
 
-    function getAutoCroppedScanCanvas(videoEl, padRatio = 0.05) {
-      const full = document.createElement("canvas");
+    function getAutoCroppedScanCanvas(videoEl, padRatio) {
+      var pad = padRatio || 0.05;
+      var full = document.createElement("canvas");
       full.width = videoEl.videoWidth;
       full.height = videoEl.videoHeight;
       full.getContext("2d").drawImage(videoEl, 0, 0);
 
       if (!liveLensEnabled || !smoothedBox || lensLockedFrames < 3) return full;
 
-      const [ymin, xmin, ymax, xmax] = smoothedBox;
-      const padX = ((xmax - xmin) / 1000) * full.width * padRatio;
-      const padY = ((ymax - ymin) / 1000) * full.height * padRatio;
-      const sx = Math.max(0, Math.round((xmin / 1000) * full.width - padX));
-      const sy = Math.max(0, Math.round((ymin / 1000) * full.height - padY));
-      const cw = Math.min(full.width - sx, Math.round(((xmax - xmin) / 1000) * full.width + padX * 2));
-      const ch = Math.min(full.height - sy, Math.round(((ymax - ymin) / 1000) * full.height + padY * 2));
+      var ymin = smoothedBox[0], xmin = smoothedBox[1], ymax = smoothedBox[2], xmax = smoothedBox[3];
+      var padX = ((xmax - xmin) / 1000) * full.width * pad;
+      var padY = ((ymax - ymin) / 1000) * full.height * pad;
+      var sx = Math.max(0, Math.round((xmin / 1000) * full.width - padX));
+      var sy = Math.max(0, Math.round((ymin / 1000) * full.height - padY));
+      var cw = Math.min(full.width - sx, Math.round(((xmax - xmin) / 1000) * full.width + padX * 2));
+      var ch = Math.min(full.height - sy, Math.round(((ymax - ymin) / 1000) * full.height + padY * 2));
 
       if (cw < 80 || ch < 80) return full;
-      const cropped = document.createElement("canvas");
+      var cropped = document.createElement("canvas");
       cropped.width = cw; cropped.height = ch;
       cropped.getContext("2d").drawImage(full, sx, sy, cw, ch, 0, 0, cw, ch);
       return cropped;
     }
-    function buildModePrompt(mode) {
-      const schemaHint = 'Return strict JSON with keys: "title", "subtitle", "estimated_value", "ebay_query", "details", and "box_2d" ([ymin,xmin,ymax,xmax] 0..1000).';
-      const prompts = {
-        Cards: "Identify this sports or trading card (year, set, player, card number, parallel/insert, raw vs graded value). " + schemaHint,
+    function buildModePrompt(mode, hasBack) {
+      var schemaHint = 'Return strict JSON with keys: "title", "subtitle", "estimated_value", "ebay_query", "details", and "box_2d" ([ymin,xmin,ymax,xmax] 0..1000).';
+      if (mode === "Cards") {
+        return (hasBack
+          ? "Analyze BOTH images (Image 1 = Card Front, Image 2 = Card Back). Read the exact card number, year, manufacturer, set, player, parallel/insert, back copyright/stat details, front & back centering/corner condition, and realistic raw vs graded market value. "
+          : "Identify this sports or trading card from the front (year, set, player, parallel/insert, condition, raw vs graded value). ") + schemaHint;
+      }
+      var prompts = {
         Coins: "Identify this coin or bullion piece (country, year, mint mark, denomination, metal content, grade/value). " + schemaHint,
         Comics: "Identify this comic book (series title, issue number, publisher, year, key issue notes, raw vs slabbed value). " + schemaHint,
         Stamps: "Identify this postage stamp (country, year, denomination, Scott/catalog info, perforation/condition value). " + schemaHint,
@@ -660,60 +686,112 @@
     }
 
     async function captureAndScan() {
-      const video = document.getElementById("cameraFeed");
+      var video = document.getElementById("cameraFeed");
       if (!video || !video.videoWidth) {
         setStatus("Camera not ready — tap UPLOAD to scan an image.");
         return;
       }
-      const cropped = getAutoCroppedScanCanvas(video, 0.05);
-      const dataUrl = cropped.toDataURL("image/jpeg", 0.88);
-      await runAiScan(dataUrl);
+      var cropped = getAutoCroppedScanCanvas(video, 0.05);
+      var dataUrl = cropped.toDataURL("image/jpeg", 0.88);
+
+      if (currentMode === "Cards" && !capturedFrontDataUrl) {
+        capturedFrontDataUrl = dataUrl;
+        smoothedBox = null;
+        lensLockedFrames = 0;
+        var chip = document.getElementById("frontPreviewChip");
+        var prev = document.getElementById("frontPreviewImg");
+        if (prev) prev.src = dataUrl;
+        if (chip) chip.style.display = "flex";
+        document.getElementById("scanBtn").textContent = "SCAN BACK";
+        setStatus("Front captured! Flip card to scan BACK (or tap SKIP BACK).");
+        return;
+      }
+
+      if (currentMode === "Cards" && capturedFrontDataUrl) {
+        var front = capturedFrontDataUrl;
+        clearCapturedFront();
+        await runAiScan(front, dataUrl);
+        return;
+      }
+
+      await runAiScan(dataUrl, null);
+    }
+
+    async function skipCardBack() {
+      if (!capturedFrontDataUrl) return;
+      var front = capturedFrontDataUrl;
+      clearCapturedFront();
+      await runAiScan(front, null);
     }
 
     function handleFileUpload(e) {
-      const file = e.target.files && e.target.files[0];
+      var file = e.target.files && e.target.files[0];
       if (!file) return;
-      const reader = new FileReader();
-      reader.onload = async () => {
-        const img = new Image();
-        img.onload = async () => {
-          const c = document.createElement("canvas");
-          const scale = Math.min(1, 1280 / Math.max(img.width, img.height));
+      var reader = new FileReader();
+      reader.onload = function() {
+        var img = new Image();
+        img.onload = async function() {
+          var c = document.createElement("canvas");
+          var scale = Math.min(1, 1280 / Math.max(img.width, img.height));
           c.width = Math.round(img.width * scale);
           c.height = Math.round(img.height * scale);
           c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
-          await runAiScan(c.toDataURL("image/jpeg", 0.88));
+          var dataUrl = c.toDataURL("image/jpeg", 0.88);
+
+          if (currentMode === "Cards" && !capturedFrontDataUrl) {
+            capturedFrontDataUrl = dataUrl;
+            var chip = document.getElementById("frontPreviewChip");
+            var prev = document.getElementById("frontPreviewImg");
+            if (prev) prev.src = dataUrl;
+            if (chip) chip.style.display = "flex";
+            document.getElementById("scanBtn").textContent = "SCAN BACK";
+            setStatus("Front uploaded! Upload/scan BACK or tap SKIP BACK.");
+            return;
+          }
+          if (currentMode === "Cards" && capturedFrontDataUrl) {
+            var front = capturedFrontDataUrl;
+            clearCapturedFront();
+            await runAiScan(front, dataUrl);
+            return;
+          }
+          await runAiScan(dataUrl, null);
         };
         img.src = reader.result;
       };
       reader.readAsDataURL(file);
+      e.target.value = "";
     }
 
-    async function runAiScan(imageDataUrl) {
-      const { data: { session } } = await sb.auth.getSession();
-      if (!session) {
+    async function runAiScan(frontDataUrl, backDataUrl) {
+      var client = getSb();
+      if (!client) { setStatus("Auth SDK still loading — try again in a second."); return; }
+      var sessRes = await client.auth.getSession();
+      if (!sessRes || !sessRes.data || !sessRes.data.session) {
         openAuthModal();
         setStatus("Sign in first to scan items.");
         return;
       }
 
-      const btn = document.getElementById("scanBtn");
+      var btn = document.getElementById("scanBtn");
       btn.disabled = true;
       btn.textContent = "SCANNING...";
-      setStatus("Analyzing " + currentMode + " with BenchScan AI...");
+      setStatus(backDataUrl ? "Analyzing Card Front + Back with BenchScan AI..." : "Analyzing " + currentMode + " with BenchScan AI...");
 
       try {
-        const base64 = imageDataUrl.split(",")[1];
-        const parts = [
-          { text: buildModePrompt(currentMode) },
-          { inline_data: { mime_type: "image/jpeg", data: base64 } }
+        var parts = [
+          { text: buildModePrompt(currentMode, !!backDataUrl) },
+          { inline_data: { mime_type: "image/jpeg", data: frontDataUrl.split(",")[1] } }
         ];
+        if (backDataUrl) {
+          parts.push({ inline_data: { mime_type: "image/jpeg", data: backDataUrl.split(",")[1] } });
+        }
 
-        const { data, error } = await sb.functions.invoke("scan-item", {
-          body: { parts, mode: currentMode }
+        var res = await client.functions.invoke("scan-item", {
+          body: { parts: parts, mode: currentMode }
         });
 
-        if (error) throw new Error(error.message || "Scan failed");
+        if (res.error) throw new Error(res.error.message || "Scan failed");
+        var data = res.data;
         if (data && data.error) {
           if (data.error === "FREE_LIMIT_REACHED") {
             openVaultModal();
@@ -722,9 +800,9 @@
           throw new Error(typeof data.error === "string" ? data.error : JSON.stringify(data.error));
         }
 
-        const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || "{}";
-        const cleaned = rawText.replace(/```json|```/gi, "").trim();
-        const parsed = JSON.parse(cleaned);
+        var rawText = (data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts[0].text) || "{}";
+        var cleaned = rawText.replace(/```json|```/gi, "").trim();
+        var parsed = JSON.parse(cleaned);
 
         if (Array.isArray(parsed.box_2d) && parsed.box_2d.length === 4) {
           renderLiveLensReticle(parsed.box_2d, true);
@@ -736,17 +814,18 @@
           subtitle: parsed.subtitle || "",
           value: parsed.estimated_value || "Check comps",
           details: parsed.details || "",
-          thumb: imageDataUrl,
+          thumb: frontDataUrl,
+          backThumb: backDataUrl || null,
           date: new Date().toLocaleDateString()
         };
 
-        document.getElementById("resThumb").src = imageDataUrl;
-        document.getElementById("resModeTag").textContent = currentMode.toUpperCase() + " // AI VERIFIED";
+        document.getElementById("resThumb").src = frontDataUrl;
+        document.getElementById("resModeTag").textContent = currentMode.toUpperCase() + (backDataUrl ? " // FRONT + BACK VERIFIED" : " // AI VERIFIED");
         document.getElementById("resTitle").textContent = lastScanRecord.title;
         document.getElementById("resSubtitle").textContent = lastScanRecord.subtitle;
         document.getElementById("resValue").textContent = lastScanRecord.value;
         document.getElementById("resNotes").textContent = lastScanRecord.details;
-        const q = encodeURIComponent(parsed.ebay_query || lastScanRecord.title);
+        var q = encodeURIComponent(parsed.ebay_query || lastScanRecord.title);
         document.getElementById("ebayLink").href = PROTO + ["www", "ebay", "com"].join(".") + "/sch/i.html?_nkw=" + q + "&LH_Sold=1";
         document.getElementById("resultCard").classList.add("visible");
 
@@ -759,7 +838,7 @@
         setStatus("Scan failed: " + err.message);
       } finally {
         btn.disabled = false;
-        btn.textContent = "SCAN ITEM";
+        btn.textContent = currentMode === "Cards" ? "SCAN FRONT" : "SCAN ITEM";
       }
     }
     function openModal(id) { document.getElementById(id).classList.add("open"); }
@@ -769,22 +848,27 @@
     function openLogModal() { renderLocalLog(); openModal("logModal"); }
 
     async function signInUser() {
-      const email = document.getElementById("authEmail").value.trim();
-      const password = document.getElementById("authPassword").value;
-      const { error } = await sb.auth.signInWithPassword({ email, password });
-      document.getElementById("authMsg").textContent = error ? error.message : "Signed in!";
-      if (!error) closeModal("authModal");
+      var client = getSb();
+      if (!client) return;
+      var email = document.getElementById("authEmail").value.trim();
+      var password = document.getElementById("authPassword").value;
+      var res = await client.auth.signInWithPassword({ email: email, password: password });
+      document.getElementById("authMsg").textContent = res.error ? res.error.message : "Signed in!";
+      if (!res.error) closeModal("authModal");
     }
 
     async function signUpUser() {
-      const email = document.getElementById("authEmail").value.trim();
-      const password = document.getElementById("authPassword").value;
-      const { error } = await sb.auth.signUp({ email, password });
-      document.getElementById("authMsg").textContent = error ? error.message : "Account created! Check email or sign in.";
+      var client = getSb();
+      if (!client) return;
+      var email = document.getElementById("authEmail").value.trim();
+      var password = document.getElementById("authPassword").value;
+      var res = await client.auth.signUp({ email: email, password: password });
+      document.getElementById("authMsg").textContent = res.error ? res.error.message : "Account created! Check email or sign in.";
     }
 
     async function signOutUser() {
-      await sb.auth.signOut();
+      var client = getSb();
+      if (client) await client.auth.signOut();
       closeModal("authModal");
     }
 
@@ -793,10 +877,11 @@
       document.getElementById("authBtn").textContent = user ? "ACCOUNT" : "SIGN IN";
       document.getElementById("signedInPanel").style.display = user ? "block" : "none";
       document.getElementById("signedOutPanel").style.display = user ? "none" : "block";
-      if (user) {
+      var client = getSb();
+      if (user && client) {
         document.getElementById("userEmailLabel").textContent = "Signed in as: " + user.email;
-        const { data } = await sb.from("profiles").select("*").eq("id", user.id).maybeSingle();
-        userProfile = data || { is_pro: false, scans_this_month: 0, unlocked_modes: [] };
+        var res = await client.from("profiles").select("*").eq("id", user.id).maybeSingle();
+        userProfile = (res && res.data) || { is_pro: false, scans_this_month: 0, unlocked_modes: [] };
       } else {
         userProfile = null;
       }
@@ -804,9 +889,9 @@
     }
 
     function updateSubscriptionUI() {
-      const badge = document.getElementById("planBadgeBtn");
-      const summary = document.getElementById("vaultSummary");
-      const builder = document.getElementById("planBuilder");
+      var badge = document.getElementById("planBadgeBtn");
+      var summary = document.getElementById("vaultSummary");
+      var builder = document.getElementById("planBuilder");
       if (!userProfile) {
         badge.textContent = "FREE (0/15)";
         badge.classList.remove("pro-active");
@@ -814,8 +899,8 @@
         builder.style.display = "block";
         return;
       }
-      const unlocked = Array.isArray(userProfile.unlocked_modes) ? userProfile.unlocked_modes : [];
-      const scans = Number(userProfile.scans_this_month || 0);
+      var unlocked = Array.isArray(userProfile.unlocked_modes) ? userProfile.unlocked_modes : [];
+      var scans = Number(userProfile.scans_this_month || 0);
       if (userProfile.is_pro || unlocked.length >= 5) {
         badge.textContent = "PRO // ALL 5";
         badge.classList.add("pro-active");
@@ -835,54 +920,56 @@
     }
 
     function updatePlanTotal() {
-      const checked = Array.from(document.querySelectorAll(".mode-chk:checked")).map((c) => c.value);
-      const prices = { Cards: 5, Coins: 5, Comics: 5, Stamps: 3, Anything: 5 };
-      const total = checked.length === 5 ? 20 : checked.reduce((sum, m) => sum + (prices[m] || 0), 0);
+      var checked = Array.from(document.querySelectorAll(".mode-chk:checked")).map(function(c) { return c.value; });
+      var prices = { Cards: 5, Coins: 5, Comics: 5, Stamps: 3, Anything: 5 };
+      var total = checked.length === 5 ? 20 : checked.reduce(function(sum, m) { return sum + (prices[m] || 0); }, 0);
       document.getElementById("checkoutBtn").textContent =
         checked.length === 5 ? "SUBSCRIBE ALL 5 — $20/MO (SAVE $3)" : "SUBSCRIBE — $" + total + "/MO";
     }
 
     async function startCheckout() {
       if (!currentUser) { closeModal("vaultModal"); openAuthModal(); return; }
-      const modes = Array.from(document.querySelectorAll(".mode-chk:checked")).map((c) => c.value);
+      var client = getSb();
+      if (!client) return;
+      var modes = Array.from(document.querySelectorAll(".mode-chk:checked")).map(function(c) { return c.value; });
       if (modes.length === 0) { setStatus("Select at least one mode in Vault."); return; }
-      const btn = document.getElementById("checkoutBtn");
+      var btn = document.getElementById("checkoutBtn");
       btn.disabled = true; btn.textContent = "OPENING STRIPE...";
-      const { data, error } = await sb.functions.invoke("create-checkout", {
-        body: { modes, returnUrl: window.location.origin + window.location.pathname }
+      var res = await client.functions.invoke("create-checkout", {
+        body: { modes: modes, returnUrl: window.location.origin + window.location.pathname }
       });
       btn.disabled = false; updatePlanTotal();
-      if (error || !data?.url) {
-        setStatus("Checkout error: " + (error?.message || data?.error || "Unable to start session"));
+      if (res.error || !res.data || !res.data.url) {
+        setStatus("Checkout error: " + ((res.error && res.error.message) || (res.data && res.data.error) || "Unable to start session"));
         return;
       }
-      window.location.href = data.url;
+      window.location.href = res.data.url;
     }
 
     function saveCurrentToLog() {
       if (!lastScanRecord) return;
-      const list = JSON.parse(localStorage.getItem("benchscan_log") || "[]");
+      var list = JSON.parse(localStorage.getItem("benchscan_log") || "[]");
       list.unshift(lastScanRecord);
       localStorage.setItem("benchscan_log", JSON.stringify(list.slice(0, 60)));
       setStatus("Saved to Local Log!");
     }
 
     function renderLocalLog() {
-      const list = JSON.parse(localStorage.getItem("benchscan_log") || "[]");
-      const container = document.getElementById("logList");
+      var list = JSON.parse(localStorage.getItem("benchscan_log") || "[]");
+      var container = document.getElementById("logList");
       if (!list.length) {
         container.innerHTML = "<p style='font-size:13px;color:#94a3b8;'>No saved scans yet.</p>";
         return;
       }
-      container.innerHTML = list.map((item) =>
-        `<div class="log-item">
-          <img src="${item.thumb}" style="width:48px;height:48px;border-radius:8px;object-fit:cover;" />
-          <div style="flex:1;">
-            <div style="font-size:13px;font-weight:700;color:#fff;">${item.title}</div>
-            <div style="font-size:11px;color:#38bdf8;">${item.mode} • ${item.value} • ${item.date}</div>
-          </div>
-        </div>`
-      ).join("");
+      container.innerHTML = list.map(function(item) {
+        return '<div class="log-item">' +
+          '<img src="' + item.thumb + '" style="width:48px;height:48px;border-radius:8px;object-fit:cover;" />' +
+          '<div style="flex:1;">' +
+            '<div style="font-size:13px;font-weight:700;color:#fff;">' + item.title + '</div>' +
+            '<div style="font-size:11px;color:#38bdf8;">' + item.mode + ' • ' + item.value + ' • ' + item.date + '</div>' +
+          '</div>' +
+        '</div>';
+      }).join("");
     }
 
     window.addEventListener("DOMContentLoaded", function() {
