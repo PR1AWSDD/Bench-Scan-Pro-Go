@@ -762,6 +762,18 @@
       e.target.value = "";
     }
 
+	function formatField(val) {
+      if (val === null || val === undefined) return "";
+      if (typeof val === "string" || typeof val === "number") return String(val);
+      if (Array.isArray(val)) return val.map(formatField).filter(Boolean).join(" • ");
+      if (typeof val === "object") {
+        return Object.entries(val)
+          .map(function(entry) { return entry[0].replace(/_/g, " ") + ": " + formatField(entry[1]); })
+          .join(" | ");
+      }
+      return String(val);
+    }
+
     async function runAiScan(frontDataUrl, backDataUrl) {
       var client = getSb();
       if (!client) { setStatus("Auth SDK still loading — try again in a second."); return; }
@@ -810,10 +822,10 @@
 
         lastScanRecord = {
           mode: currentMode,
-          title: parsed.title || "Identified Item",
-          subtitle: parsed.subtitle || "",
-          value: parsed.estimated_value || "Check comps",
-          details: parsed.details || "",
+          title: formatField(parsed.title) || "Identified Item",
+          subtitle: formatField(parsed.subtitle),
+          value: formatField(parsed.estimated_value) || "Check comps",
+          details: formatField(parsed.details),
           thumb: frontDataUrl,
           backThumb: backDataUrl || null,
           date: new Date().toLocaleDateString()
@@ -825,7 +837,7 @@
         document.getElementById("resSubtitle").textContent = lastScanRecord.subtitle;
         document.getElementById("resValue").textContent = lastScanRecord.value;
         document.getElementById("resNotes").textContent = lastScanRecord.details;
-        var q = encodeURIComponent(parsed.ebay_query || lastScanRecord.title);
+        var q = encodeURIComponent(formatField(parsed.ebay_query) || lastScanRecord.title);
         document.getElementById("ebayLink").href = PROTO + ["www", "ebay", "com"].join(".") + "/sch/i.html?_nkw=" + q + "&LH_Sold=1";
         document.getElementById("resultCard").classList.add("visible");
 
