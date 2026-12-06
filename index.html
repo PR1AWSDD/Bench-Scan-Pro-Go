@@ -337,19 +337,45 @@
       if (app) app.href = dataUrl;
     }
     async function initCamera() {
+      const video = document.getElementById("cameraFeed");
+      let startBtn = document.getElementById("camStartOverlayBtn");
+      if (!startBtn && video && video.parentElement) {
+        startBtn = document.createElement("button");
+        startBtn.id = "camStartOverlayBtn";
+        startBtn.type = "button";
+        startBtn.textContent = "TAP TO ENABLE CAMERA";
+        startBtn.style.cssText = "position:absolute;inset:0;margin:auto;width:210px;height:46px;z-index:25;background:linear-gradient(135deg,#2563eb,#38bdf8);color:#06101f;border:none;border-radius:999px;font-weight:900;font-size:12px;letter-spacing:0.06em;cursor:pointer;box-shadow:0 0 20px rgba(56,189,248,0.5);";
+        startBtn.onclick = function(e) { e.stopPropagation(); initCamera(); };
+        video.parentElement.appendChild(startBtn);
+      }
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        setStatus("Camera API unavailable (requires HTTPS) — use UPLOAD.");
+        return;
+      }
+
       try {
-        mediaStream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 }, height: { ideal: 960 } },
-          audio: false
-        });
-        const video = document.getElementById("cameraFeed");
+        if (mediaStream) {
+          mediaStream.getTracks().forEach(function(t) { t.stop(); });
+        }
+        try {
+          mediaStream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 }, height: { ideal: 960 } },
+            audio: false
+          });
+        } catch (_envErr) {
+          // Fallback for desktop webcams or devices without rear-camera metadata
+          mediaStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+        }
+
         video.srcObject = mediaStream;
-        video.onloadedmetadata = () => {
-          video.play();
-          startLiveLensTracker();
-        };
+        await video.play();
+        if (startBtn) startBtn.style.display = "none";
+        startLiveLensTracker();
+        setStatus("Camera live — auto-lock active.");
       } catch (err) {
-        setStatus("Camera unavailable — use UPLOAD to scan a photo.");
+        if (startBtn) startBtn.style.display = "block";
+        setStatus("Camera error (" + err.name + "): " + err.message);
       }
     }
 
@@ -366,7 +392,6 @@
     }
 
     function selectMode(mode) {
-      window.currentMode = mode;
       currentMode = mode;
       smoothedBox = null;
       lensLockedFrames = 0;
