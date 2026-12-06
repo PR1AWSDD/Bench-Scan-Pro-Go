@@ -11,7 +11,7 @@
   <title>BenchScan Pro — AI Collectibles Scanner</title>
   <link id="dynamicFavicon" rel="icon" type="image/png" />
   <link id="dynamicAppleIcon" rel="apple-touch-icon" />
-  <script src="https://jsdelivr.net"></script>
+
   <style>
     :root {
       --navy-deep: #0f172a;
@@ -893,6 +893,7 @@
       generateBrandIcons();
       initCamera();
       loadSupabaseSdk(async function(client) {
+        if (!client) return;
         client.auth.onAuthStateChange(function(_event, session) {
           loadProfile(session ? session.user : null);
         });
