@@ -894,6 +894,11 @@
       e.target.value = "";
     }
 
+	function setEl(id, prop, val) {
+      var el = document.getElementById(id);
+      if (el) el[prop] = val;
+    }
+
     async function runAiScan(frontDataUrl, backDataUrl) {
       var client = getSb();
       if (!client) { setStatus("Auth SDK still loading — try again in a second."); return; }
@@ -905,9 +910,11 @@
       }
 
       var btn = document.getElementById("scanBtn");
-      btn.disabled = true;
-      btn.textContent = "SCANNING...";
-      setStatus(backDataUrl ? "Analyzing Card Front + Back with BenchScan AI..." : "Analyzing " + currentMode + " with BenchScan AI...");
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = "SCANNING...";
+      }
+      setStatus(backDataUrl ? "Verifying Card Front + Back with BenchScan AI..." : "Verifying " + currentMode + " with BenchScan AI...");
 
       try {
         var parts = [
@@ -919,7 +926,7 @@
         }
 
         var res = await client.functions.invoke("scan-item", {
-          body: { parts: parts, mode: currentMode }
+          body: { parts: parts, mode: currentMode, verify_web: true }
         });
 
         if (res.error) throw new Error(res.error.message || "Scan failed");
@@ -940,21 +947,9 @@
           renderLiveLensReticle(parsed.box_2d, true);
         }
 
-        // Run 2-Pass Web & eBay Checklist Verification before displaying Cards result
-        if (currentMode === "Cards") {
-          btn.textContent = "VERIFYING...";
-          parsed = await verifyCardWithWebSearch(client, parsed, frontDataUrl, backDataUrl);
-        }
-
-        var cardNumClean = formatField(parsed.card_number);
-        var titleText = formatField(parsed.title) || "Identified Item";
-        if (cardNumClean && titleText.indexOf(cardNumClean) === -1) {
-          titleText += " (#" + cardNumClean.replace(/^#/, "") + ")";
-        }
-
         lastScanRecord = {
           mode: currentMode,
-          title: titleText,
+          title: formatField(parsed.title) || "Identified Item",
           subtitle: formatField(parsed.subtitle),
           value: formatField(parsed.estimated_value) || "Check comps",
           details: formatField(parsed.details),
@@ -963,44 +958,37 @@
           date: new Date().toLocaleDateString()
         };
 
-        document.getElementById("resThumb").src = frontDataUrl;
-        document.getElementById("resModeTag").textContent = currentMode.toUpperCase() + (backDataUrl ? " // FRONT + BACK VERIFIED" : " // AI VERIFIED");
-        document.getElementById("resTitle").textContent = lastScanRecord.title;
-        document.getElementById("resSubtitle").textContent = lastScanRecord.subtitle;
-        document.getElementById("resValue").textContent = lastScanRecord.value;
-        document.getElementById("resNotes").textContent = lastScanRecord.details;
+        setEl("resThumb", "src", frontDataUrl);
+        setEl("resModeTag", "textContent", currentMode.toUpperCase() + (backDataUrl ? " // FRONT + BACK VERIFIED" : " // AI VERIFIED"));
+        setEl("resTitle", "textContent", lastScanRecord.title);
+        setEl("resSubtitle", "textContent", lastScanRecord.subtitle);
+        setEl("resValue", "textContent", lastScanRecord.value);
+        setEl("resNotes", "textContent", lastScanRecord.details);
 
-        var vBanner = document.getElementById("resVerifyBanner");
-        vBanner.className = "verify-banner";
-        if (currentMode === "Cards") {
-          var vStatus = formatField(parsed.verified_status).toUpperCase();
-          var vNote = formatField(parsed.verification_note) || "Cross-checked against card checklist & eBay comps.";
-          if (vStatus === "CORRECTED") {
-            vBanner.classList.add("corrected");
-            vBanner.textContent = "AUTO-CORRECTED CARD #: " + vNote;
-          } else if (vStatus === "VERIFIED") {
-            vBanner.classList.add("verified");
-            vBanner.textContent = "CHECKLIST VERIFIED: " + vNote;
-          } else {
-            vBanner.classList.add("unverified");
-            vBanner.textContent = "TIP: " + vNote;
-          }
+        var vBadge = document.getElementById("resVerifyBadge");
+        if (vBadge) {
+          vBadge.className = "verify-badge verified";
+          vBadge.textContent = parsed.verified ? "WEB / EBAY VERIFIED" : "AI VERIFIED";
         }
 
         var q = encodeURIComponent(formatField(parsed.ebay_query) || lastScanRecord.title);
-        document.getElementById("ebayLink").href = PROTO + ["www", "ebay", "com"].join(".") + "/sch/i.html?_nkw=" + q + "&LH_Sold=1";
-        document.getElementById("resultCard").classList.add("visible");
+        setEl("ebayLink", "href", PROTO + ["www", "ebay", "com"].join(".") + "/sch/i.html?_nkw=" + q + "&LH_Sold=1");
+
+        var card = document.getElementById("resultCard");
+        if (card) card.classList.add("visible");
 
         if (typeof data.scans_used === "number" && userProfile) {
           userProfile.scans_this_month = data.scans_used;
           updateSubscriptionUI();
         }
-        setStatus("Scan & verification complete!");
+        setStatus("Scan complete!");
       } catch (err) {
         setStatus("Scan failed: " + err.message);
       } finally {
-        btn.disabled = false;
-        btn.textContent = currentMode === "Cards" ? "SCAN FRONT" : "SCAN ITEM";
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = currentMode === "Cards" ? "SCAN FRONT" : "SCAN ITEM";
+        }
       }
     }
     function openModal(id) { document.getElementById(id).classList.add("open"); }
