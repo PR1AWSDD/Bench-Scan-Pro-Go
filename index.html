@@ -321,15 +321,18 @@
     </div>
 
   <!-- Local Log Modal -->
-  <div id="logModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('logModal')">
-    <div class="modal-box">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-        <h3 style="font-size:16px;">Saved Collection Log</h3>
-        <button class="pill-btn" onclick="closeModal('logModal')">CLOSE</button>
+  <div id="logModal" class="modal-backdrop">
+      <div class="modal-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
+          <h3 style="margin:0;font-size:16px;color:#38bdf8;">Saved Collection Log</h3>
+          <div style="display:flex;gap:6px;">
+            <button class="btn-secondary" style="padding:5px 10px;color:#38bdf8;border-color:#38bdf8;" onclick="exportLogCsv()">EXPORT CSV</button>
+            <button class="btn-secondary" style="padding:5px 10px;" onclick="closeModal('logModal')">CLOSE</button>
+          </div>
+        </div>
+        <div id="logList" style="max-height:360px;overflow-y:auto;"></div>
       </div>
-      <div id="logList"></div>
     </div>
-  </div>
   <script>
     var PROTO = "https" + String.fromCharCode(58, 47, 47);
     var SUPABASE_URL = PROTO + ["gfmamwrdqvskucnrmzzi", "supabase", "co"].join(".");
@@ -1165,6 +1168,98 @@
       }).join("");
     }
 
+	function csvEscape(val) {
+      var str = String(val === null || val === undefined ? "" : val).replace(/\r?\n|\r/g, " ");
+      if (str.indexOf('"') !== -1 || str.indexOf(",") !== -1) {
+        return '"' + str.replace(/"/g, '""') + '"';
+      }
+      return str;
+    }
+
+    function extractNumericPrice(valStr) {
+      var match = String(valStr || "").replace(/,/g, "").match(/\d+(\.\d{1,2})?/);
+      return match ? match[0] : "";
+    }
+
+    function mapEbayCategory(mode) {
+      var cats = {
+        Cards: "212",
+        Coins: "11116",
+        Comics: "259104",
+        Stamps: "260",
+        Anything: "1"
+      };
+      return cats[mode] || "1";
+    }
+
+    function exportLogCsv() {
+      var list = JSON.parse(localStorage.getItem("benchscan_log") || "[]");
+      if (!list.length) {
+        setStatus("No saved scans to export yet.");
+        return;
+      }
+
+      var headers = [
+        "Action(SiteID=US|Country=US|Currency=USD|Version=1193)",
+        "Category",
+        "Title",
+        "Subtitle",
+        "ConditionID",
+        "Format",
+        "Duration",
+        "StartPrice",
+        "Quantity",
+        "Description",
+        "BenchScan_Mode",
+        "Estimated_Value_Raw",
+        "Scan_Date",
+        "eBay_Sold_Comps_URL"
+      ];
+
+      var rows = [headers.join(",")];
+
+      list.forEach(function(item) {
+        var title = String(item.title || "Collectible Item").slice(0, 80);
+        var subtitle = String(item.subtitle || "").slice(0, 55);
+        var startPrice = extractNumericPrice(item.value);
+        var desc = [item.subtitle, item.details, "Estimated Market Value: " + (item.value || "N/A")]
+          .filter(Boolean)
+          .join(" | ");
+        var ebayCompsUrl = PROTO + ["www", "ebay", "com"].join(".") + "/sch/i.html?_nkw=" +
+          encodeURIComponent(item.title || "") + "&LH_Sold=1";
+
+        rows.push([
+          "Draft",
+          mapEbayCategory(item.mode),
+          csvEscape(title),
+          csvEscape(subtitle),
+          "3000",
+          "FixedPrice",
+          "GTC",
+          csvEscape(startPrice),
+          "1",
+          csvEscape(desc),
+          csvEscape(item.mode),
+          csvEscape(item.value),
+          csvEscape(item.date),
+          csvEscape(ebayCompsUrl)
+        ].join(","));
+      });
+
+      var csvContent = "\uFEFF" + rows.join("\r\n");
+      var blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      var stamp = new Date().toISOString().slice(0, 10);
+      a.href = url;
+      a.download = "BenchScan-Pro-Inventory-" + stamp + ".csv";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      setStatus("Exported " + list.length + " item(s) to CSV!");
+    }
+	
     window.addEventListener("DOMContentLoaded", function() {
       generateBrandIcons();
       initCamera();
